@@ -1,0 +1,912 @@
+[
+ {
+  "candidate_id": "c100",
+  "name": "潘思远",
+  "group": "B",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 5,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "ETL",
+   "Hadoop",
+   "SQL"
+  ],
+  "test_scores": {
+   "tech": 80.6,
+   "problem_solving": 70.0,
+   "learning": 70.1,
+   "communication": 56.8,
+   "ownership": 74.0
+  }
+ },
+ {
+  "candidate_id": "c101",
+  "name": "冯雨欣",
+  "group": "B",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 8,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "Airflow",
+   "ETL",
+   "Hadoop",
+   "SQL",
+   "Spark",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 77.1,
+   "problem_solving": 76.4,
+   "learning": 56.7,
+   "communication": 54.7,
+   "ownership": 77.2
+  }
+ },
+ {
+  "candidate_id": "c102",
+  "name": "肖平",
+  "group": "A",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 4,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "Airflow",
+   "ETL",
+   "SQL",
+   "Spark"
+  ],
+  "test_scores": {
+   "tech": 95.9,
+   "problem_solving": 84.4,
+   "learning": 69.5,
+   "communication": 58.5,
+   "ownership": 84.5
+  }
+ },
+ {
+  "candidate_id": "c103",
+  "name": "李磊",
+  "group": "A",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 6,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "Airflow",
+   "ETL",
+   "Hadoop",
+   "Python",
+   "Spark",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 87.5,
+   "problem_solving": 85.1,
+   "learning": 72.1,
+   "communication": null,
+   "ownership": 81.5
+  }
+ },
+ {
+  "candidate_id": "c104",
+  "name": "杨刚",
+  "group": "B",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 4,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "Airflow",
+   "Hadoop",
+   "Python",
+   "Spark"
+  ],
+  "test_scores": {
+   "tech": 76.2,
+   "problem_solving": 70.7,
+   "learning": 71.3,
+   "communication": 55.2,
+   "ownership": 69.8
+  }
+ },
+ {
+  "candidate_id": "c105",
+  "name": "陈娜",
+  "group": "A",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 8,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "SQL",
+   "Spark",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 88.7,
+   "problem_solving": 85.8,
+   "learning": 57.3,
+   "communication": 53.4,
+   "ownership": 62.1
+  }
+ },
+ {
+  "candidate_id": "c106",
+  "name": "孙桂英",
+  "group": "B",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 5,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "Airflow",
+   "Hadoop",
+   "Python",
+   "SQL",
+   "Spark",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 87.3,
+   "problem_solving": 65.4,
+   "learning": 66.6,
+   "communication": 52.6,
+   "ownership": 77.7
+  }
+ },
+ {
+  "candidate_id": "c107",
+  "name": "苏雨欣",
+  "group": "B",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 4,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "ETL",
+   "Hadoop",
+   "Python",
+   "SQL",
+   "Spark"
+  ],
+  "test_scores": {
+   "tech": 72.4,
+   "problem_solving": 71.1,
+   "learning": 62.2,
+   "communication": 50.1,
+   "ownership": 74.2
+  }
+ },
+ {
+  "candidate_id": "c108",
+  "name": "苏平",
+  "group": "A",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 6,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "Airflow",
+   "ETL",
+   "Spark"
+  ],
+  "test_scores": {
+   "tech": 142.0,
+   "problem_solving": 83.9,
+   "learning": 78.1,
+   "communication": 59.0,
+   "ownership": 95.8
+  }
+ },
+ {
+  "candidate_id": "c109",
+  "name": "徐勇",
+  "group": "B",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 4,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Pandas",
+   "Python",
+   "SQL",
+   "数据分析",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 54.5,
+   "problem_solving": 60.4,
+   "learning": 60.7,
+   "communication": 60.3,
+   "ownership": 62.4
+  }
+ },
+ {
+  "candidate_id": "c110",
+  "name": "王娟",
+  "group": "A",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 4,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Pandas",
+   "Python",
+   "SQL",
+   "数据分析",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 82.3,
+   "problem_solving": 76.2,
+   "learning": 58.8,
+   "communication": 71.5,
+   "ownership": 74.8
+  }
+ },
+ {
+  "candidate_id": "c111",
+  "name": "袁霞",
+  "group": "A",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 5,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Pandas",
+   "SQL",
+   "Tableau",
+   "数据分析",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 70.9,
+   "problem_solving": 71.8,
+   "learning": 64.9,
+   "communication": 73.8,
+   "ownership": 71.9
+  }
+ },
+ {
+  "candidate_id": "c112",
+  "name": "潘佳怡",
+  "group": "A",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 5,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Pandas",
+   "Python",
+   "SQL",
+   "Tableau",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 65.1,
+   "problem_solving": 69.5,
+   "learning": 60.3,
+   "communication": 67.1,
+   "ownership": 70.8
+  }
+ },
+ {
+  "candidate_id": "c113",
+  "name": "林艳",
+  "group": "A",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 2,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Python",
+   "Tableau",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 75.5,
+   "problem_solving": 64.1,
+   "learning": 67.6,
+   "communication": 70.9,
+   "ownership": 75.7
+  }
+ },
+ {
+  "candidate_id": "c114",
+  "name": "周洋",
+  "group": "A",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 3,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "SQL",
+   "Tableau",
+   "数据分析",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 72.4,
+   "problem_solving": 62.3,
+   "learning": 60.5,
+   "communication": 80.7,
+   "ownership": 72.1
+  }
+ },
+ {
+  "candidate_id": "c115",
+  "name": "杨思远",
+  "group": "A",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 3,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Pandas",
+   "Python",
+   "SQL",
+   "Tableau",
+   "数据分析",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 75.8,
+   "problem_solving": 64.6,
+   "learning": 64.4,
+   "communication": 74.9,
+   "ownership": 65.0
+  }
+ },
+ {
+  "candidate_id": "c116",
+  "name": "赵平",
+  "group": "B",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 2,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Python",
+   "SQL",
+   "Tableau",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 68.3,
+   "problem_solving": 65.8,
+   "learning": 61.2,
+   "communication": 67.7,
+   "ownership": 67.1
+  }
+ },
+ {
+  "candidate_id": "c117",
+  "name": "朱佳怡",
+  "group": "B",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 6,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Pandas",
+   "SQL",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 58.6,
+   "problem_solving": 73.9,
+   "learning": 46.8,
+   "communication": null,
+   "ownership": 57.6
+  }
+ },
+ {
+  "candidate_id": "c118",
+  "name": "韩洋",
+  "group": "B",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 2,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "SQL",
+   "Tableau",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 51.6,
+   "problem_solving": 49.7,
+   "learning": 68.0,
+   "communication": 76.2,
+   "ownership": 71.7
+  }
+ },
+ {
+  "candidate_id": "c119",
+  "name": "曾明",
+  "group": "A",
+  "persona": "average",
+  "archetype": "balanced",
+  "years": 4,
+  "education": "统计学 / 信息管理 本科",
+  "skills": [
+   "Python",
+   "SQL",
+   "Tableau",
+   "统计"
+  ],
+  "test_scores": {
+   "tech": 63.0,
+   "problem_solving": 78.8,
+   "learning": 66.7,
+   "communication": 67.6,
+   "ownership": 70.7
+  }
+ },
+ {
+  "candidate_id": "c120",
+  "name": "程子涵",
+  "group": "A",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 5,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "PowerBI",
+   "SQL",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 66.1,
+   "problem_solving": 59.7,
+   "learning": 79.5,
+   "communication": 88.6,
+   "ownership": 71.4
+  }
+ },
+ {
+  "candidate_id": "c121",
+  "name": "邓静",
+  "group": "B",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 4,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "AB测试",
+   "Excel",
+   "PowerBI",
+   "SQL",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 49.6,
+   "problem_solving": 61.5,
+   "learning": 65.7,
+   "communication": 88.6,
+   "ownership": 64.4
+  }
+ },
+ {
+  "candidate_id": "c122",
+  "name": "高明",
+  "group": "A",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 5,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "AB测试",
+   "可视化",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 61.9,
+   "problem_solving": 70.3,
+   "learning": 64.0,
+   "communication": 86.0,
+   "ownership": 85.4
+  }
+ },
+ {
+  "candidate_id": "c123",
+  "name": "谢娟",
+  "group": "A",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 7,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "AB测试",
+   "Excel",
+   "PowerBI",
+   "SQL",
+   "可视化",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 59.1,
+   "problem_solving": 67.6,
+   "learning": 67.5,
+   "communication": 80.5,
+   "ownership": 68.6
+  }
+ },
+ {
+  "candidate_id": "c124",
+  "name": "韩子涵",
+  "group": "B",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 5,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "AB测试",
+   "Excel",
+   "PowerBI",
+   "SQL",
+   "可视化",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 56.8,
+   "problem_solving": 53.5,
+   "learning": 69.3,
+   "communication": 91.4,
+   "ownership": 74.2
+  }
+ },
+ {
+  "candidate_id": "c125",
+  "name": "刘思远",
+  "group": "A",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 5,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "Excel",
+   "PowerBI",
+   "SQL"
+  ],
+  "test_scores": {
+   "tech": 63.1,
+   "problem_solving": 68.7,
+   "learning": 65.4,
+   "communication": 100.0,
+   "ownership": 78.2
+  }
+ },
+ {
+  "candidate_id": "c126",
+  "name": "徐杰",
+  "group": "A",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 3,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "AB测试",
+   "PowerBI",
+   "SQL",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 57.3,
+   "problem_solving": 65.2,
+   "learning": 69.3,
+   "communication": 93.4,
+   "ownership": 62.3
+  }
+ },
+ {
+  "candidate_id": "c127",
+  "name": "邓思远",
+  "group": "B",
+  "persona": "specialist",
+  "archetype": "business_comm",
+  "years": 5,
+  "education": "经济 / 管理 本科",
+  "skills": [
+   "AB测试",
+   "Excel",
+   "数据分析"
+  ],
+  "test_scores": {
+   "tech": 59.5,
+   "problem_solving": 63.6,
+   "learning": 65.8,
+   "communication": 92.1,
+   "ownership": 68.3
+  }
+ },
+ {
+  "candidate_id": "c128",
+  "name": "何杰",
+  "group": "B",
+  "persona": "weak",
+  "archetype": "high_potential",
+  "years": 2,
+  "education": "数据科学 应届 / 在读",
+  "skills": [
+   "Pandas",
+   "Python",
+   "数据清洗",
+   "机器学习"
+  ],
+  "test_scores": {
+   "tech": 53.0,
+   "problem_solving": 58.6,
+   "learning": 72.1,
+   "communication": 63.0,
+   "ownership": 65.0
+  }
+ },
+ {
+  "candidate_id": "c129",
+  "name": "孙杰",
+  "group": "A",
+  "persona": "weak",
+  "archetype": "high_potential",
+  "years": 1,
+  "education": "数据科学 应届 / 在读",
+  "skills": [
+   "Pandas",
+   "Python",
+   "数据清洗",
+   "机器学习"
+  ],
+  "test_scores": {
+   "tech": 69.8,
+   "problem_solving": 55.5,
+   "learning": 89.3,
+   "communication": null,
+   "ownership": 59.6
+  }
+ },
+ {
+  "candidate_id": "c130",
+  "name": "肖洋",
+  "group": "B",
+  "persona": "weak",
+  "archetype": "high_potential",
+  "years": 0,
+  "education": "数据科学 应届 / 在读",
+  "skills": [
+   "Python",
+   "可视化",
+   "数据清洗"
+  ],
+  "test_scores": {
+   "tech": 51.4,
+   "problem_solving": 61.1,
+   "learning": 82.1,
+   "communication": 61.2,
+   "ownership": 69.1
+  }
+ },
+ {
+  "candidate_id": "c131",
+  "name": "叶文博",
+  "group": "B",
+  "persona": "weak",
+  "archetype": "high_potential",
+  "years": 0,
+  "education": "数据科学 应届 / 在读",
+  "skills": [
+   "Pandas",
+   "Python",
+   "可视化",
+   "机器学习"
+  ],
+  "test_scores": {
+   "tech": 54.9,
+   "problem_solving": 52.9,
+   "learning": 78.1,
+   "communication": 54.2,
+   "ownership": 66.2
+  }
+ },
+ {
+  "candidate_id": "c132",
+  "name": "冯明",
+  "group": "A",
+  "persona": "weak",
+  "archetype": "high_potential",
+  "years": 2,
+  "education": "数据科学 应届 / 在读",
+  "skills": [
+   "Pandas",
+   "Python",
+   "可视化",
+   "数据清洗",
+   "机器学习"
+  ],
+  "test_scores": {
+   "tech": 63.9,
+   "problem_solving": 67.3,
+   "learning": 91.8,
+   "communication": 70.0,
+   "ownership": 57.8
+  }
+ },
+ {
+  "candidate_id": "c133",
+  "name": "许晓东",
+  "group": "B",
+  "persona": "weak",
+  "archetype": "high_potential",
+  "years": 2,
+  "education": "数据科学 应届 / 在读",
+  "skills": [
+   "Pandas",
+   "Python",
+   "可视化",
+   "数据清洗",
+   "机器学习"
+  ],
+  "test_scores": {
+   "tech": 61.3,
+   "problem_solving": 64.0,
+   "learning": 85.4,
+   "communication": 64.6,
+   "ownership": 65.8
+  }
+ },
+ {
+  "candidate_id": "c134",
+  "name": "杨洋",
+  "group": "B",
+  "persona": "weak",
+  "archetype": "high_potential",
+  "years": 1,
+  "education": "数据科学 应届 / 在读",
+  "skills": [
+   "Pandas",
+   "Python",
+   "可视化",
+   "数据清洗"
+  ],
+  "test_scores": {
+   "tech": 60.3,
+   "problem_solving": 67.7,
+   "learning": 84.4,
+   "communication": 64.0,
+   "ownership": 55.2
+  }
+ },
+ {
+  "candidate_id": "c135",
+  "name": "张洋",
+  "group": "A",
+  "persona": "fabricator",
+  "archetype": "fabricator",
+  "years": 4,
+  "education": "计算机 本科",
+  "skills": [
+   "SQL",
+   "Spark",
+   "分布式",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 57.1,
+   "problem_solving": 53.0,
+   "learning": 62.1,
+   "communication": 64.6,
+   "ownership": 73.6
+  }
+ },
+ {
+  "candidate_id": "c136",
+  "name": "陈磊",
+  "group": "B",
+  "persona": "fabricator",
+  "archetype": "fabricator",
+  "years": 4,
+  "education": "计算机 本科",
+  "skills": [
+   "Python",
+   "SQL",
+   "Spark",
+   "分布式",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 56.7,
+   "problem_solving": 57.6,
+   "learning": 54.5,
+   "communication": 50.0,
+   "ownership": 47.0
+  }
+ },
+ {
+  "candidate_id": "c137",
+  "name": "杜静",
+  "group": "B",
+  "persona": "fabricator",
+  "archetype": "fabricator",
+  "years": 9,
+  "education": "计算机 本科",
+  "skills": [
+   "SQL",
+   "Spark",
+   "分布式"
+  ],
+  "test_scores": {
+   "tech": 61.3,
+   "problem_solving": 52.0,
+   "learning": 52.6,
+   "communication": 69.5,
+   "ownership": 53.5
+  }
+ },
+ {
+  "candidate_id": "c138",
+  "name": "徐芳",
+  "group": "A",
+  "persona": "fabricator",
+  "archetype": "fabricator",
+  "years": 5,
+  "education": "计算机 本科",
+  "skills": [
+   "Python",
+   "SQL",
+   "Spark",
+   "分布式",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 59.9,
+   "problem_solving": 58.6,
+   "learning": 62.5,
+   "communication": 50.7,
+   "ownership": 63.7
+  }
+ },
+ {
+  "candidate_id": "c139",
+  "name": "杜娜",
+  "group": "A",
+  "persona": "fabricator",
+  "archetype": "fabricator",
+  "years": 8,
+  "education": "计算机 本科",
+  "skills": [
+   "Python",
+   "SQL",
+   "分布式"
+  ],
+  "test_scores": {
+   "tech": 64.6,
+   "problem_solving": 48.5,
+   "learning": 63.2,
+   "communication": 74.5,
+   "ownership": 61.7
+  }
+ },
+ {
+  "candidate_id": "c105",
+  "name": "陈娜",
+  "group": "A",
+  "persona": "strong",
+  "archetype": "data_engineer",
+  "years": 8,
+  "education": "计算机科学 本科/硕士",
+  "skills": [
+   "SQL",
+   "Spark",
+   "数据治理"
+  ],
+  "test_scores": {
+   "tech": 88.7,
+   "problem_solving": 85.8,
+   "learning": 57.3,
+   "communication": 53.4,
+   "ownership": 62.1
+  }
+ }
+]

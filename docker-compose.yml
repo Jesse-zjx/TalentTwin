@@ -1,0 +1,12 @@
+services:
+  talenttwin:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: talenttwin:latest
+    ports:
+      - "8080:8080"
+    environment:
+      - AI_INTERVIEWER_MODE=mock        # 改 deepseek 并配 LLM_BASE_URL/LLM_MODEL/LLM_API_KEY 用真实模型
+    # 接真实模型时可从 .env 注入:
+    # env_file: .env

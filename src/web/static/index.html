@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TalentTwin · 数字分身招聘智能体</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --panel:#ffffff; --ink:#0f172a; --mut:#64748b; --line:#e2e8f0; --line2:#eef2f7;
+    --side:#0f172a; --side2:#1e293b; --side-ink:#cbd5e1; --side-mut:#7c8ba1;
+    --brand:#6366f1; --brand2:#4f46e5; --brand-soft:#eef2ff;
+    --teal:#0d9488; --ok:#16a34a; --ok-soft:#dcfce7; --warn:#d97706; --warn-soft:#fef3c7;
+    --bad:#e11d48; --bad-soft:#ffe4e6; --rev:#b45309; --rev-soft:#fde68a;
+    --shadow:0 1px 2px rgba(15,23,42,.04),0 8px 24px -12px rgba(15,23,42,.18);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg);color:var(--ink);font-size:16px;line-height:1.62;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  a{color:var(--brand2);text-decoration:none}
+
+  /* ===== 登录 ===== */
+  #login{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(1200px 600px at 70% -10%,#312e81 0%,#1e1b4b 40%,#0f172a 100%)}
+  #login .box{width:380px;max-width:92vw;background:#fff;border-radius:18px;padding:28px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+  #login .logo{display:flex;align-items:center;gap:10px;font-weight:750;font-size:18px;margin-bottom:2px}
+  #login .logo .d{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--teal));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+  #login .sub{color:var(--mut);font-size:14px;margin-bottom:18px}
+  #login label{display:block;font-size:13px;color:var(--mut);margin:12px 0 5px}
+  #login input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;outline:none}
+  #login input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  #login .accts{display:flex;gap:8px;margin:6px 0 2px}
+  #login .accts .a{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;cursor:pointer;font-size:13px;transition:.15s}
+  #login .accts .a:hover{border-color:var(--brand);background:var(--brand-soft)}
+  #login .accts .a b{display:block;font-size:14px;color:var(--ink)}
+  #login .accts .a .rp{display:block;font-size:11.5px;color:var(--mut);line-height:1.35;margin-top:3px}
+  #login button.go{width:100%;margin-top:16px;padding:11px;border:0;border-radius:10px;background:var(--brand);color:#fff;font-weight:650;cursor:pointer;font-size:15px}
+  #login button.go:hover{background:var(--brand2)}
+  #login .err{color:var(--bad);font-size:14px;margin-top:10px;min-height:18px}
+  #login .hint{color:var(--mut);font-size:13px;margin-top:14px;text-align:center}
+
+  /* ===== 应用骨架 ===== */
+  #app{display:none;min-height:100vh}
+  .layout{display:flex;min-height:100vh}
+  /* 侧边栏 */
+  .side{width:230px;flex:0 0 230px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+  .side .brand{display:flex;align-items:center;gap:10px;padding:18px 18px 14px;font-weight:750;font-size:15px;color:#fff}
+  .side .brand .d{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--teal));
+    display:flex;align-items:center;justify-content:center;font-size:15px}
+  .side .brand small{display:block;font-weight:400;font-size:12px;color:var(--side-mut)}
+  .nav{padding:8px;flex:1;overflow:auto}
+  .nav .item{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;color:var(--side-ink);cursor:pointer;margin-bottom:2px;font-size:13.5px;transition:.12s}
+  .nav .item .ic{width:18px;text-align:center;font-size:15px;opacity:.9}
+  .nav .item:hover{background:var(--side2);color:#fff}
+  .nav .item.on{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;box-shadow:0 6px 16px -6px var(--brand)}
+  .nav .sec{color:var(--side-mut);font-size:12px;letter-spacing:.6px;padding:14px 12px 6px;text-transform:uppercase}
+  .side .me{border-top:1px solid var(--side2);padding:12px;display:flex;align-items:center;gap:10px}
+  .side .me .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--teal));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:14px}
+  .side .me .nm{flex:1;font-size:14px;color:#fff;line-height:1.2}
+  .side .me .nm small{color:var(--side-mut);font-size:12px}
+  .side .me .out{color:var(--side-mut);cursor:pointer;font-size:13px;padding:5px 8px;border:1px solid var(--side2);border-radius:8px}
+  .side .me .out:hover{color:#fff;border-color:var(--side-mut)}
+
+  /* 内容区 */
+  .content{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:8}
+  .topbar h2{margin:0;font-size:17px;font-weight:700}
+  .topbar .desc{color:var(--mut);font-size:13.5px}
+  .topbar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .badge{font-size:13px;padding:3px 9px;border-radius:20px;background:var(--brand-soft);color:var(--brand2);font-weight:600}
+  .chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:20px;color:#334155;margin:0 3px 4px 0;background:#eef2f7}
+  select,.btn{font-size:14px;padding:7px 12px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:var(--brand);color:var(--brand2)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand2);color:#fff}
+  .btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
+  .btn.danger:hover{background:var(--bad);color:#fff}
+  .wrap{padding:22px 32px;max-width:1560px;width:100%;margin:0 auto}
+  /* 看板/候选人页用更宽的画布,列不再拥挤 */
+  body.view-board .wrap,body.view-candidates .wrap{max-width:1760px}
+
+  /* KPI 卡片 */
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,1fr)}}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;box-shadow:var(--shadow)}
+  .kpi .lab{color:var(--mut);font-size:13px;display:flex;align-items:center;gap:6px}
+  .kpi .val{font-size:26px;font-weight:760;margin-top:6px;letter-spacing:-.5px}
+  .kpi.rev .val{color:var(--rev)} .kpi.ok .val{color:var(--ok)} .kpi.bad .val{color:var(--bad)}
+  .kpi .foot{font-size:11.5px;color:var(--mut);margin-top:3px}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .panel h3{margin:0 0 4px;font-size:16.5px}
+  .panel .sub{color:var(--mut);font-size:13.5px;margin-bottom:12px}
+
+  /* 阶段分布条 */
+  .flow{display:flex;gap:8px;flex-wrap:wrap}
+  .flow .st{flex:1;min-width:96px;background:var(--line2);border-radius:10px;padding:10px 12px;text-align:center}
+  .flow .st .n{font-size:20px;font-weight:740} .flow .st .l{font-size:13px;color:var(--mut)}
+
+  /* 流程引导 stepper */
+  .stepper{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .step{flex:1;min-width:130px;display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;cursor:pointer;transition:.14s;background:#fff}
+  .step:hover{border-color:var(--brand);background:var(--brand-soft);transform:translateY(-1px)}
+  .step .sn{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .step b{font-size:14px} .step small{display:block;color:var(--mut);font-size:11.5px}
+  .applylink{margin-top:14px;padding:11px 13px;background:var(--line2);border-radius:11px;font-size:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .applylink #applyurl{font-family:ui-monospace,Consolas,monospace;color:var(--brand2)}
+
+  /* 看板 */
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .toolbar .grow{flex:1}
+  .cols{display:flex;gap:12px;overflow-x:auto;padding-bottom:10px}
+  .col{flex:1 1 210px;min-width:204px;background:#eef2f7;border-radius:var(--radius);padding:10px;min-height:140px}
+  .col h4{font-size:13px;margin:2px 6px 10px;color:var(--mut);font-weight:700;letter-spacing:.4px;display:flex;justify-content:space-between}
+  .col h4 .c{background:#fff;border-radius:20px;padding:0 8px;color:var(--ink)}
+  /* 看板:区分「AI 自动」与「人工」环节 */
+  .col.ac-ai{border-top:3px solid #6366f1} .col.ac-human{border-top:3px solid #f59e0b}
+  .col.ac-auto{border-top:3px solid #94a3b8} .col.ac-end{border-top:3px solid #cbd5e1}
+  .actor-tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.2px;padding:1px 8px;border-radius:20px;margin:-2px 6px 9px}
+  .actor-tag.ac-ai{background:#e0e7ff;color:#4338ca} .actor-tag.ac-human{background:#fef3c7;color:#b45309}
+  .actor-tag.ac-auto{background:#eef2f7;color:#475569} .actor-tag.ac-end{background:#f1f5f9;color:#64748b}
+  .board-legend{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:center;font-size:13px;color:var(--mut);margin:0 0 12px}
+  .board-legend .lg{font-weight:700;padding:1px 8px;border-radius:20px}
+  .board-legend .lg.ac-ai{background:#e0e7ff;color:#4338ca} .board-legend .lg.ac-human{background:#fef3c7;color:#b45309}
+  .board-legend .lg.ac-auto{background:#eef2f7;color:#475569}
+  /* 简历原文:markdown 渲染,完整展示不滚动 */
+  .resume-md{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:16px 20px;font-size:13.5px;color:#334155;line-height:1.75}
+  .resume-md .rh{margin:14px 0 6px;color:var(--ink);line-height:1.4;font-weight:700}
+  .resume-md h3.rh{font-size:17px;border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:4px}
+  .resume-md h4.rh{font-size:14.5px} .resume-md h5.rh{font-size:13.5px;color:#475569}
+  .resume-md .rul{margin:4px 0 9px;padding-left:20px} .resume-md .rul li{margin:2px 0}
+  .resume-md p{margin:4px 0} .resume-md hr{border:none;border-top:1px dashed var(--line);margin:10px 0}
+  .resume-md code{background:#eef2f7;padding:1px 5px;border-radius:4px;font-size:13.5px}
+  /* 简历 A4 版式(PDF 观感) */
+  .a4-wrap{background:#e9edf3;border-radius:10px;padding:22px;overflow:auto;display:flex;justify-content:center;margin-top:8px}
+  .a4-page{background:#fff;width:100%;max-width:720px;min-height:1018px;box-shadow:0 6px 22px -6px rgba(15,23,42,.28);padding:52px 58px;border:1px solid #e2e8f0}
+  @media(max-width:600px){.a4-page{padding:30px 24px;min-height:0}}
+  /* 通用弹窗 */
+  .ovl{position:fixed;inset:0;background:rgba(15,23,42,.48);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+  .ovl.on{display:flex}
+  .ovl-box{background:#fff;border-radius:14px;max-width:660px;width:100%;max-height:86vh;overflow:auto;padding:22px 26px;box-shadow:0 24px 70px -24px rgba(15,23,42,.55)}
+  .ovl-box h3{margin:0 0 4px} .ovl-x{float:right;cursor:pointer;color:var(--mut);font-size:22px;line-height:1;border:none;background:none}
+  .rj-sec{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px}
+  .rj-sec.dis{opacity:.6;background:#f8fafc}
+  .rj-sec h4{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px}
+  .ccard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:9px;cursor:pointer;transition:.14s}
+  .ccard:hover{box-shadow:0 6px 18px -8px rgba(15,23,42,.3);transform:translateY(-1px);border-color:#cbd5e1}
+  .ccard .nm{font-weight:680;display:flex;align-items:center;justify-content:space-between}
+  .ccard .sc{font-size:13px;color:var(--mut);margin-top:5px}
+  .pill{font-size:12px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .p-adv{background:var(--ok-soft);color:var(--ok)} .p-hold{background:var(--warn-soft);color:var(--warn)}
+  .p-rej{background:var(--bad-soft);color:var(--bad)} .p-rev{background:var(--rev-soft);color:var(--rev)}
+  .ring{--p:0;width:38px;height:38px;border-radius:50%;flex:0 0 38px;
+    background:conic-gradient(var(--brand) calc(var(--p)*1%),#e5e7eb 0);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .ring i{width:28px;height:28px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal}
+
+  /* 详情 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+  .dim{border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px}
+  .dim .top{display:flex;justify-content:space-between;font-weight:650;align-items:center;font-size:14.5px}
+  .bar{height:7px;border-radius:5px;background:#e5e7eb;margin:8px 0;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--teal))}
+  .ev{font-size:14px;color:#334155;background:#f8fafc;border-left:3px solid var(--teal);padding:7px 9px;margin-top:6px;border-radius:0 7px 7px 0;line-height:1.55}
+  .evtoggle{cursor:pointer;color:var(--mut);font-size:13.5px;margin-top:8px;user-select:none}
+  .evtoggle:hover{color:var(--brand2)}
+  .finding{font-size:14px;padding:8px 10px;border-radius:9px;margin-bottom:7px}
+  .f-crit{background:var(--bad-soft);color:var(--bad)} .f-warn{background:var(--warn-soft);color:var(--warn)} .f-info{background:var(--brand-soft);color:var(--brand2)}
+  .trace{font-size:13px;font-family:ui-monospace,Consolas,monospace;background:#0f172a;color:#e2e8f0;border-radius:11px;padding:12px;max-height:300px;overflow:auto}
+  .trace .t{padding:3px 0;border-bottom:1px solid #1e293b}
+  .trace .k{color:#818cf8;margin-right:8px;font-weight:600}
+  .actbar{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+  textarea,.inp{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px;outline:none;font-family:inherit}
+  textarea:focus,.inp:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  .muted{color:var(--mut)}
+
+  /* 使用说明 */
+  .guide h3{margin-top:0}
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{position:relative;padding:10px 0 10px 40px;border-bottom:1px dashed var(--line)}
+  .steps li:before{counter-increment:s;content:counter(s);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:50%;
+    background:var(--brand-soft);color:var(--brand2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+  .tag{display:inline-block;background:var(--line2);border-radius:6px;padding:1px 7px;font-size:13px;font-family:ui-monospace,Consolas,monospace;color:#334155}
+  .cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+  .mini{border:1px solid var(--line);border-radius:11px;padding:13px}
+  .mini .h{font-weight:680;margin-bottom:4px;display:flex;align-items:center;gap:7px}
+  .mini .h .ic{width:24px;height:24px;border-radius:7px;background:var(--brand-soft);color:var(--brand2);display:flex;align-items:center;justify-content:center}
+
+  .empty{color:var(--mut);text-align:center;padding:40px 0}
+  /* 加载骨架屏 + 进度 */
+  .skl{background:linear-gradient(90deg,#eef2f7 25%,#e2e8f0 37%,#eef2f7 63%);background-size:400% 100%;animation:shim 1.3s ease infinite;border-radius:8px}
+  @keyframes shim{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid #c7d2fe;border-top-color:var(--brand);border-radius:50%;animation:spn .7s linear infinite;vertical-align:-2px;margin-right:8px}
+  @keyframes spn{to{transform:rotate(360deg)}}
+  .ld-steps{list-style:none;margin:14px 0 0;padding:0;font-size:14px}
+  .ld-steps li{display:flex;align-items:center;gap:8px;color:var(--mut);padding:3px 0;transition:color .2s}
+  .ld-steps li.done{color:var(--ok)}.ld-steps li.act{color:var(--brand);font-weight:600}
+  .ld-steps .dot{width:16px;text-align:center}
+  /* toast 提示 */
+  #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center}
+  .toast-i{background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5);animation:tin .2s ease}
+  @keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+  .jobtag{font-size:12px;color:#64748b;margin-top:4px}
+  .wait{font-size:12px;color:#64748b;background:#f1f5f9;border:1px solid var(--line);padding:1px 7px;border-radius:20px;white-space:nowrap;margin-left:4px}
+  /* 卡片次级信息:统一低饱和度,避免多色 tag 混杂 */
+  .cmeta{font-size:12px;color:#64748b;margin-top:6px;display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center}
+  .cmeta .b{display:inline-flex;align-items:center;gap:3px}
+  .rejfrom{font-size:12px;color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;padding:1px 8px;border-radius:20px}
+  .inp.bad,textarea.bad{border-color:var(--bad)!important;box-shadow:0 0 0 2px var(--bad-soft)}
+  .cc{font-size:12px;color:var(--mut);text-align:right;margin-top:2px}
+  .reqrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:9px}
+  .reqrow .t{flex:1} .reqrow .t small{color:var(--mut)}
+  .closed{opacity:.55}
+  .resume-box{white-space:pre-wrap;background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:10px;max-height:240px;overflow:auto;font-size:13.5px;color:#334155}
+  /* 面试问答回放气泡 */
+  .qa{display:flex;flex-direction:column;gap:12px;max-height:520px;overflow:auto;padding:4px 2px}
+  .qa .row{display:flex;gap:10px;align-items:flex-start}
+  .qa .row.cand{flex-direction:row-reverse}
+  .qa .av{width:34px;height:34px;border-radius:50%;flex:0 0 34px;align-self:flex-start;display:flex;align-items:center;justify-content:center;font-size:16px;line-height:1;color:#fff;overflow:hidden}
+  .qa .av.itv{background:linear-gradient(135deg,var(--brand),var(--brand2))}
+  .qa .av.aic{background:var(--warn)} .qa .av.cand{background:var(--teal)}
+  .qa .col-body{flex:0 1 auto;min-width:0;max-width:min(80%,760px)}
+  .qa .row.cand .col-body{display:flex;flex-direction:column;align-items:flex-end}
+  .qa .bub{display:inline-block;padding:10px 13px;border-radius:14px;font-size:14.5px;line-height:1.6;position:relative}
+  .qa .bub code{background:rgba(15,23,42,.08);border-radius:4px;padding:1px 5px;font-size:.92em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .qa .row.itv .bub,.qa .row.aic .bub{background:#f1f5f9;border-top-left-radius:4px;color:#1e293b}
+  .qa .row.cand .bub{background:var(--brand-soft);border-top-right-radius:4px;color:#1e293b}
+  .qa .meta{font-size:11.5px;color:var(--mut);margin:0 4px 4px}
+  .qa .tag{font-size:12px;margin-left:6px}
+  .qa .row.flash .bub{animation:flashb 1.6s ease}
+  .qa .row.hl .bub{box-shadow:0 0 0 3px rgba(99,102,241,.5);background:#eef2ff}
+  .qa mark.qmark{background:#fde68a;color:#7c2d12;border-radius:3px;padding:0 2px;box-shadow:0 0 0 1px #fbbf24}
+  /* 群体洞察:更整齐的条形图 + 统计摘要 */
+  .bchart{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+  .brow{display:grid;grid-template-columns:minmax(84px,150px) 1fr 52px;gap:9px;align-items:center;font-size:13px}
+  .brow .blab{color:#475569;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brow .btrack{height:9px;background:#eef2f7;border-radius:6px;overflow:hidden}
+  .brow .btrack i{display:block;height:100%;border-radius:6px}
+  .brow .bval{text-align:right;color:#334155;font-variant-numeric:tabular-nums;font-weight:600}
+  .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:6px}
+  .statcell{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:center}
+  .statcell .v{font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .statcell .l{font-size:12px;color:#64748b;margin-top:2px}
+  @keyframes flashb{0%,100%{box-shadow:0 0 0 0 rgba(99,102,241,0)}20%{box-shadow:0 0 0 3px rgba(99,102,241,.55)}}
+  .ev:hover{background:#f8fafc}
+  /* AI 评估实时回放:打字指示 + 分步分析卡 */
+  .qa .tdot{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#94a3b8;animation:tblink 1.2s infinite}
+  .qa .tdot:nth-child(2){animation-delay:.2s}.qa .tdot:nth-child(3){animation-delay:.4s}
+  @keyframes tblink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+  .ra-connbox{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:14px;padding:20px 6px}
+  details.ra-step{border:1px solid var(--line);border-radius:11px;margin-top:10px;background:#fff;overflow:hidden;animation:rain .3s ease}
+  @keyframes rain{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  details.ra-step>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:9px;background:#f8fafc}
+  details.ra-step>summary::-webkit-details-marker{display:none}
+  details.ra-step[open]>summary{border-bottom:1px solid var(--line)}
+  .ras-n{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px}
+  .ras-done{background:var(--ok)}
+  .ras-body{padding:12px 14px}
+  .ras-body .t{font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .ras-body .t .k{font-weight:600;color:var(--brand2);margin-right:6px}
+  .hb{display:none;background:none;border:0;font-size:22px;line-height:1;cursor:pointer;color:var(--ink);padding:2px 6px}
+  #scrim{display:none;position:fixed;inset:0;background:rgba(15,23,42,.4);z-index:55}
+  .mobhint{display:none}
+  @media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.cards3{grid-template-columns:1fr}
+    .side{position:fixed;left:-240px;z-index:60;transition:.2s;box-shadow:0 0 40px rgba(0,0,0,.3)}.side.open{left:0}
+    .hb{display:inline-block}#scrim.on{display:block}
+    .cols{scroll-snap-type:x proximity}.col{flex:0 0 208px;scroll-snap-align:start}
+    .ccard{padding:9px}.board-legend{font-size:11.5px;gap:4px 10px}
+    .mobhint{display:block;font-size:13px;color:var(--mut);text-align:center;margin:2px 0 8px}
+    .topbar{padding:10px 14px;gap:8px;flex-wrap:wrap}.topbar h2{font-size:15px}
+    .topbar .right{gap:6px}.topbar .right select,.topbar .right .btn{font-size:13px;padding:6px 9px}}
+  @media(max-width:560px){.topbar .desc{display:none}.topbar .right{width:100%;margin-left:0;flex-wrap:wrap}
+    .topbar .right select{flex:1;min-width:0}}
+</style>
+</head>
+<body>
+
+<!-- ===== 登录 ===== -->
+<div id="login">
+  <div class="box">
+    <div class="logo"><span class="d">◆</span> TalentTwin · 招聘方工作台</div>
+    <div class="sub">数字分身招聘智能体 · 请登录(选择一个演示角色,或手动输入)</div>
+    <div class="accts">
+      <div class="a" onclick="fill('hr')"><b>HR</b><span class="rp">跑 AI 评估 · 转交 · 会签首签<br>看全部候选人</span></div>
+      <div class="a" onclick="fill('dept')"><b>用人部门</b><span class="rp">复核 · 参与复试 · 会签终签<br>仅看本部门候选人</span></div>
+      <div class="a" onclick="fill('intv')"><b>面试官</b><span class="rp">只读候选人 · 记录复试意见<br>不含招聘配置</span></div>
+      <div class="a" onclick="fill('admin')"><b>管理员</b><span class="rp">全部权限<br>含跨用户待办</span></div>
+    </div>
+    <label>账号</label>
+    <input id="lu" placeholder="点上方角色一键填充" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <label>密码</label>
+    <input id="lp" type="password" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="go" id="loginBtn" onclick="doLogin()">登录</button>
+    <div class="err" id="lerr"></div>
+    <div class="hint">点上方角色卡即可自动填充账号密码 · 不同角色看到的待办与权限不同</div>
+    <div class="hint" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">
+      你是候选人?→ <a href="/apply" style="color:var(--brand2);font-weight:600">前往候选人门户投递 / AI 面试</a></div>
+  </div>
+</div>
+
+<!-- ===== 应用 ===== -->
+<div id="app">
+<div class="layout">
+  <aside class="side" id="side">
+    <div class="brand"><span class="d">◆</span><div>TalentTwin<small>数字分身招聘智能体</small></div></div>
+    <nav class="nav">
+      <div class="sec">工作台</div>
+      <div class="item on" data-v="overview" onclick="nav('overview')"><span class="ic" aria-hidden="true">📊</span>概览</div>
+      <div class="item" data-v="inbox" onclick="nav('inbox')"><span class="ic" aria-hidden="true">📥</span>我的待办</div>
+      <div class="sec">招聘管理</div>
+      <div class="item" data-v="board" onclick="nav('board')"><span class="ic" aria-hidden="true">🗂️</span>简历流转看板</div>
+      <div class="item" data-v="candidates" onclick="nav('candidates')"><span class="ic" aria-hidden="true">👤</span>候选人</div>
+      <div class="item" data-v="new" onclick="nav('new')"><span class="ic" aria-hidden="true">➕</span>录入候选人</div>
+      <div class="sec" id="sec-ops">岗位配置</div>
+      <div class="item" data-v="req" onclick="nav('req')"><span class="ic" aria-hidden="true">📌</span>发起招聘需求</div>
+      <div class="item" data-v="jobs" onclick="nav('jobs')"><span class="ic" aria-hidden="true">🗃️</span>岗位管理</div>
+      <div class="sec" id="sec-ana">数据分析</div>
+      <div class="item" data-v="analytics" onclick="nav('analytics')"><span class="ic" aria-hidden="true">📈</span>群体数据洞察</div>
+      <div class="sec">帮助</div>
+      <div class="item" data-v="guide" onclick="nav('guide')"><span class="ic" aria-hidden="true">📖</span>使用说明</div>
+    </nav>
+    <div class="me">
+      <div class="av" id="me-av">U</div>
+      <div class="nm" id="me-nm">—<small id="me-role"></small></div>
+      <div class="out" onclick="logout()">退出</div>
+    </div>
+  </aside>
+
+  <div id="scrim" onclick="toggleSide(false)"></div>
+  <div class="content">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button class="hb" onclick="toggleSide()" aria-label="菜单">☰</button>
+        <button class="btn" id="pg-back" onclick="nav('candidates')" style="display:none;padding:6px 12px" title="返回候选人列表">← 候选人</button>
+      <div>
+        <h2 id="pg-title">概览</h2>
+        <div class="desc" id="pg-desc">系统全局视图</div>
+        </div>
+      </div>
+      <div class="right">
+        <select id="reqsel" onchange="onReq()" title="按岗位筛选"><option value="">全部岗位</option></select>
+        <button class="btn" onclick="refresh()">↻ 刷新</button>
+        <button class="btn" onclick="exportCsv()">⬇ 导出CSV</button>
+      </div>
+    </div>
+    <div class="wrap">
+      <div id="v-overview"></div>
+      <div id="v-board" style="display:none"></div>
+      <div id="v-candidates" style="display:none"></div>
+      <div id="v-inbox" style="display:none"></div>
+      <div id="v-analytics" style="display:none"></div>
+      <div id="v-req" style="display:none"></div>
+      <div id="v-jobs" style="display:none"></div>
+      <div id="v-new" style="display:none"></div>
+      <div id="v-detail" style="display:none"></div>
+      <div id="v-guide" style="display:none"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const STAGES=[["applied","投递"],["screening","初筛"],["human_interview","人工复试"],["decision","决策"],["offer","Offer"],["rejected","不通过"]];
+// 看板列:初筛为自动流程,「投递」瞬时即被自动初筛,不单列;并入「初筛」列展示
+const BOARD_STAGES=[["screening","初筛"],["human_interview","人工复试"],["decision","决策"],["offer","Offer"],["rejected","不通过"]];
+const STLABEL={applied:"投递",screening:"初筛",interview:"AI 评估",sandbox:"AI 评估",human_interview:"人工复试",decision:"决策",offer:"Offer",rejected:"不通过"};
+const STDESC={
+  applied:"候选人已投递,等待系统初筛(双画像匹配门控)。",
+  screening:"已通过初筛。点「运行 AI 评估」即由 Agent 自动完成 AI 面试 + 数字分身沙盒,产出报告后进入人工复试。",
+  interview:"AI 评估进行中(AI 面试 + 数字分身沙盒,自动)。",
+  sandbox:"AI 评估进行中(AI 面试 + 数字分身沙盒,自动)。",
+  human_interview:"AI 评估已完成。招聘方结合 AI 报告(维度证据 / 沙盒表现 / 建议追问)进一步人工复试,人不被替代。",
+  decision:"人工复试完成,等待 HR 提议、用人部门会签终签。",
+  offer:"已通过,进入录用环节。",
+  rejected:"未通过初筛或评估后婉拒,流程已结束。",
+};
+const ROLELABEL={hr:"HR",department:"用人部门",admin:"管理员",interviewer:"面试官"};
+let ME=null, CUR=null, REQ="", onlyReview=false, boardQuery="", ROUTE_USERS=[];
+let CUR_REP=null, CUR_AP=null;   // 详情页当前报告/投递,供打印导出复用
+const PERMS={assess:["hr","admin"],route:["hr","admin"],decide:["hr","admin","department"],
+  hi:["hr","admin","interviewer","department"]};   // 人工复试:面试官/用人部门也可记录复试意见
+function can(action){return !!(ME && (PERMS[action]||[]).includes(ME.role));}
+function canHI(){return can('hi');}   // 人工复试权限(含面试官)
+const rec=r=>({advance:["AI建议·推进","p-adv"],hold:["AI建议·待复核","p-hold"],reject:["AI建议·不推荐","p-rej"]}[r]||["待评估","p-hold"]);
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// 对话气泡轻量渲染:先转义,再把 LLM 常见的 **加粗** / `代码` / 行首引用符 渲染出来,换行转 <br>(避免原样露出 markdown 符号)
+function fmtBub(s){
+  let h=esc(s).replace(/^[ \t]*&gt;[ \t]?/gm,'');   // 去掉行首引用标记(> / > >)
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  return h.replace(/\r?\n/g,'<br>');
+}
+// 简历/文档级 markdown 轻量渲染:标题 / 列表 / 分隔线 / 加粗 / 代码 / 段落
+function mdDoc(s){
+  const lines=String(s||'').replace(/\r/g,'').split('\n');
+  const inline=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  let html='',inList=false; const closeL=()=>{if(inList){html+='</ul>';inList=false;}};
+  for(const raw of lines){
+    const t=raw.trim();
+    if(!t){closeL();continue;}
+    let m;
+    if(m=t.match(/^(#{1,4})\s+(.*)$/)){closeL();const lv=Math.min(m[1].length+2,5);html+=`<h${lv} class="rh">${inline(m[2])}</h${lv}>`;continue;}
+    if(/^([-*]|\u2022)\s+/.test(t)){if(!inList){html+='<ul class="rul">';inList=true;}html+=`<li>${inline(t.replace(/^([-*]|\u2022)\s+/,''))}</li>`;continue;}
+    if(/^([-*_])\1{2,}$/.test(t)){closeL();html+='<hr>';continue;}
+    closeL();html+=`<p>${inline(t)}</p>`;
+  }
+  closeL();return html;
+}
+function printResume(){
+  const body=document.getElementById('resumeMd');
+  if(!body){toast&&toast('无简历内容');return;}
+  const name=(CUR_AP&&CUR_AP.candidate_name)||'候选人';
+  const w=window.open('','_blank'); if(!w){toast&&toast('浏览器拦截了新窗口,请允许弹窗');return;}
+  w.document.write(`<html><head><meta charset="utf-8"><title>${esc(name)} · 简历</title><style>`
+    +`body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;max-width:820px;margin:32px auto;padding:0 26px;color:#1f2937;line-height:1.75}`
+    +`h3,h4,h5{margin:14px 0 6px} h3{font-size:20px;border-bottom:1px solid #e5e7eb;padding-bottom:6px} h4{font-size:16px} h5{font-size:14px;color:#475569}`
+    +`ul{padding-left:22px;margin:4px 0 9px} p{margin:4px 0} hr{border:none;border-top:1px dashed #d1d5db;margin:12px 0}`
+    +`code{background:#eef2f7;padding:1px 5px;border-radius:4px} @media print{body{margin:0}}</style></head><body>`
+    +`<h2 style="margin:0 0 4px">${esc(name)}</h2>`+body.innerHTML
+    +`<scr`+`ipt>window.onload=function(){setTimeout(function(){window.print()},250)}</scr`+`ipt></body></html>`);
+  w.document.close();
+}
+// 看板阶段的「执行主体」:区分自动/AI/人工/结果,便于识别哪些环节由 AI 完成、哪些需要人
+const STAGE_ACTOR={applied:'auto',screening:'ai',human_interview:'human',decision:'human',offer:'end',rejected:'end'};
+const ACTOR_META={auto:{t:'⚙ 系统自动',c:'ac-auto'},ai:{t:'🤖 AI 自动',c:'ac-ai'},human:{t:'🧑 人工',c:'ac-human'},end:{t:'🏁 结果',c:'ac-end'}};
+async function jget(u){const r=await fetch(u,{credentials:'same-origin'}); if(r.status===401){showLogin();throw 'unauth'} return r.json()}
+async function jpost(u,b){const r=await fetch(u,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+  if(r.status===401 && u!=='/api/login'){showLogin();throw 'unauth'} return r.json()}
+
+/* ===== 登录 ===== */
+function fill(k){const m={hr:['hr','hr123'],dept:['dept','dept123'],intv:['intv','intv123'],admin:['admin','admin123']}[k];
+  document.getElementById('lu').value=m[0];document.getElementById('lp').value=m[1];}
+async function doLogin(){
+  const u=document.getElementById('lu').value.trim(), p=document.getElementById('lp').value;
+  const e=document.getElementById('lerr'); e.textContent='';
+  const btn=document.getElementById('loginBtn'); const _t=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='登录中…';}
+  try{
+  const r=await jpost('/api/login',{username:u,password:p});
+  if(!r.ok){e.textContent=r.error||'登录失败';return;}
+  ME=r.user; showApp();
+  }catch(err){e.textContent='网络异常,请重试';}
+  finally{if(btn){btn.disabled=false;btn.textContent=_t;}}
+}
+function showLogin(){document.getElementById('login').style.display='flex';document.getElementById('app').style.display='none';}
+function logout(){jpost('/api/logout',{}).finally(()=>{ME=null;showLogin();});}
+async function showApp(){
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('me-av').textContent=(ME.name||'U').slice(0,1);
+  document.getElementById('me-nm').firstChild.textContent=ME.name+' ';
+  document.getElementById('me-role').textContent='· '+(ROLELABEL[ME.role]||ME.role);
+  if(can('route')){ try{ ROUTE_USERS=await jget('/api/users'); }catch(e){ ROUTE_USERS=[]; } }
+  applyRoleNav();
+  nav(defaultView());
+}
+
+/* ===== 导航 ===== */
+const TITLES={overview:["概览","系统全局视图:候选人分布、风险与处理进度"],
+  board:["简历流转看板","简历在 投递→初筛→人工复试→决策 间流转;AI 面试+沙盒为自动 AI 评估(一键触发),点卡片看 Agent 全过程"],
+  candidates:["候选人","所有进入流程的候选人及其原始简历,可展开查看每份简历原文"],
+  inbox:["我的待办","流转到你、待你处理/复核的简历"],
+  analytics:["群体数据洞察","对全体候选人做数据挖掘:分群 / 驱动因素 / 公平性 / 异常,全部由 Agent 在沙盒里实际运行代码计算并交叉核验"],
+  req:["发起招聘需求","用人部门发起一个岗位需求(岗位/JD/编制/目标),之后候选人即可投递"],
+  jobs:["岗位管理","查看所有岗位、编制进度,关闭已招满/废弃的岗位(关闭后不再对候选人开放投递)"],
+  new:["录入候选人","选择已发起的岗位,录入候选人简历并初筛(过筛后由你运行 AI 评估)"],
+  detail:["候选人详情","该候选人的完整评估报告与决策依据,每项结论均可溯源到证据"],
+  guide:["使用说明","三分钟看懂这个系统怎么用"]};
+function toggleSide(force){
+  const s=document.getElementById('side'),sc=document.getElementById('scrim');
+  const open=(force!==undefined)?force:!s.classList.contains('open');
+  s.classList.toggle('open',open); sc.classList.toggle('on',open);
+}
+/* 角色自适应导航:按权限裁剪入口(面试官只读 + 待办,不含招聘操作/群体分析) */
+const NAV_ROLES={analytics:["hr","admin","department"],req:["hr","admin","department"],jobs:["hr","admin","department"],new:["hr","admin","department"]};
+function navAllowed(v){const rs=NAV_ROLES[v];return !rs||!!(ME&&rs.includes(ME.role));}
+function applyRoleNav(){
+  document.querySelectorAll('.nav .item').forEach(it=>{const v=it.dataset.v;
+    if(v&&NAV_ROLES[v]&&v!=='detail')it.style.display=navAllowed(v)?'':'none';});
+  const ops=document.getElementById('sec-ops');
+  if(ops)ops.style.display=(navAllowed('req')||navAllowed('jobs'))?'':'none';
+  const ana=document.getElementById('sec-ana');
+  if(ana)ana.style.display=navAllowed('analytics')?'':'none';
+}
+function defaultView(){return (ME&&ME.role==='interviewer')?'inbox':'overview';}
+function nav(v){
+  if(NAV_ROLES[v]&&!navAllowed(v)){v=defaultView();}   // 越权直达 → 回退默认视图
+  if(window.innerWidth<=820)toggleSide(false);
+  if(v!=='board')stopBoardPoll();   // 离开看板即停轮询
+  if(v!=='overview')stopOvPoll();   // 离开概览即停轮询
+  // 候选人详情为「候选人」的下钻页,不占独立侧栏项;高亮其父项,保持信息架构一致
+  const hv=(v==='detail')?'candidates':v;
+  document.body.classList.toggle('view-board',v==='board');
+  document.body.classList.toggle('view-candidates',v==='candidates'||v==='detail');
+  document.querySelectorAll('.nav .item').forEach(t=>t.classList.toggle('on',t.dataset.v===hv));
+  ['overview','board','candidates','inbox','analytics','req','jobs','new','detail','guide'].forEach(x=>document.getElementById('v-'+x).style.display=x===v?'block':'none');
+  const t=TITLES[v]||["",""]; document.getElementById('pg-title').textContent=t[0]; document.getElementById('pg-desc').textContent=t[1];
+  const _bk=document.getElementById('pg-back'); if(_bk)_bk.style.display=(v==='detail')?'':'none';   // 详情页显示返回入口
+  // 岗位筛选只对「简历流转看板 / 候选人简历」有意义,其它视图隐藏并复位为全部岗位
+  const _sel=document.getElementById('reqsel'); const _showSel=(v==='board'||v==='candidates');
+  if(_sel){_sel.style.display=_showSel?'':'none'; if(!_showSel&&REQ){REQ='';_sel.value='';}}
+  if(v==='overview')loadOverview();
+  if(v==='board')loadBoard();
+  if(v==='candidates')loadCandidates();
+  if(v==='inbox')loadInbox();
+  if(v==='analytics')loadAnalytics();
+  if(v==='req')renderReq();
+  if(v==='jobs')renderJobs();
+  if(v==='new')renderNew();
+  if(v==='guide')renderGuide();
+}
+function refresh(){const on=document.querySelector('.nav .item.on');nav(on?on.dataset.v:'overview');}
+function onReq(){REQ=document.getElementById('reqsel').value;refresh();}
+// 岗位下拉去重填充(来自任意已加载数据的 {req_id,title} 列表),保证进看板/候选人页时可用
+function fillReqSel(pairs){
+  const sel=document.getElementById('reqsel'); if(!sel)return;
+  const have=new Set(Array.from(sel.options).map(o=>o.value));
+  (pairs||[]).forEach(p=>{if(p&&p.req_id&&!have.has(p.req_id)){have.add(p.req_id);const op=document.createElement('option');op.value=p.req_id;op.textContent=p.title||p.req_id;sel.appendChild(op);}});
+  if(REQ)sel.value=REQ;
+}
+function exportCsv(){const a=document.createElement('a');a.href='/api/export.csv'+(REQ?('?req_id='+REQ):'');a.download='candidates.csv';document.body.appendChild(a);a.click();a.remove();}
+
+/* ===== 概览 ===== */
+async function loadOverview(){
+  const o=await jget('/api/overview'+(REQ?('?req_id='+REQ):''));
+  // 岗位下拉(只填一次)
+  const sel=document.getElementById('reqsel');
+  if(sel.options.length<=1 && o.reqs){o.reqs.forEach(r=>{const op=document.createElement('option');op.value=r.req_id;op.textContent=r.title;sel.appendChild(op);});}  // textContent 安全
+  const kpi=(lab,val,foot,cls,ic)=>`<div class="kpi ${cls||''}"><div class="lab">${ic||''} ${lab}</div><div class="val">${val}</div><div class="foot">${foot||''}</div></div>`;
+  // AI 评估(面试/沙盒)是自动过渡态,单独计一档,避免概览与看板口径不一致(进行中的人不"消失")
+  const _aiEval=(o.stages['interview']||0)+(o.stages['sandbox']||0);
+  const flow=STAGES.map(([k,l])=>{
+    const node=`<div class="st"><div class="n">${o.stages[k]||0}</div><div class="l">${l}</div></div>`;
+    return (k==='screening'&&_aiEval)?node+`<div class="st" title="AI 评估进行中(自动:AI 面试 + 数字分身沙盒)"><div class="n">${_aiEval}</div><div class="l">AI 评估中</div></div>`:node;
+  }).join('');
+  document.getElementById('v-overview').innerHTML=`
+    <div class="kpis">
+      ${kpi('候选人总数',o.total,'进入流程的简历','','👤')}
+      ${kpi('待人工复核',o.needs_review,'Agent 不确定/有风险','rev','⚠️')}
+      ${kpi('已发 Offer',o.offers,'通过会签','ok','✅')}
+      ${kpi('高风险拦截',o.high_risk,'命中关键核验发现','bad','🛡️')}
+      ${kpi('平均总分',o.avg_score==null?'—':o.avg_score,'加权五维(满分100)','','📈')}
+    </div>
+    <div class="panel"><h3>🚀 招聘流程(点任一步直接去做)</h3>
+      <div class="stepper">
+        <div class="step" onclick="nav('req')"><span class="sn">1</span><div><b>发起需求</b><small>部门建岗位</small></div></div>
+        <div class="step" onclick="copyApply()"><span class="sn">2</span><div><b>候选人投递</b><small>复制公开链接</small></div></div>
+        <div class="step" onclick="nav('new')"><span class="sn">3</span><div><b>录入·初筛</b><small>HR 收简历</small></div></div>
+        <div class="step" onclick="nav('board')"><span class="sn">4</span><div><b>运行 AI 评估</b><small>AI面试+沙盒</small></div></div>
+        <div class="step" onclick="nav('board')"><span class="sn">5</span><div><b>看报告</b><small>证据/核验/沙盒</small></div></div>
+        <div class="step" onclick="nav('inbox')"><span class="sn">6</span><div><b>会签决策</b><small>转交/Offer</small></div></div>
+      </div>
+      <div class="applylink">🔗 候选人投递链接:<span id="applyurl"></span>
+        <button class="btn" onclick="copyApply()">复制</button>
+        <a id="applyopen" class="btn" target="_blank">打开投递页</a></div>
+    </div>
+    <div class="panel"><h3>简历流转分布</h3><div class="sub">每一阶段的候选人数量 — 点「简历流转看板」查看与操作。</div>
+      <div class="flow">${flow}</div></div>`;
+  const base=location.origin+'/apply';
+  const us=document.getElementById('applyurl'); if(us)us.textContent=base;
+  const ao=document.getElementById('applyopen'); if(ao)ao.href=base;
+  startOvPoll(o);   // 有面试进行中时,概览 KPI/流转分布自动刷新
+}
+let _ovTimer=null;
+function stopOvPoll(){if(_ovTimer){clearInterval(_ovTimer);_ovTimer=null;}}
+function startOvPoll(o){
+  stopOvPoll();
+  if(!o||!o.stages||!(o.stages.interview>0))return;   // 仅在有「面试进行中」时轮询
+  _ovTimer=setInterval(()=>{
+    if(document.getElementById('v-overview').style.display==='none'){stopOvPoll();return;}
+    loadOverview();
+  },10000);
+}
+function copyApply(){const url=location.origin+'/apply';
+  if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>toast('已复制候选人投递链接:'+url),()=>toast('投递链接:'+url));}
+  else toast('投递链接:'+url);}
+
+/* ===== 数据洞察 · 群体挖掘 ===== */
+const _PAL=['#6366f1','#0d9488','#d97706','#e11d48','#7c3aed'];
+const clusterColor=i=>_PAL[(i||0)%_PAL.length];
+const round2=x=>Math.round(x*100)/100;
+function kpiMini(lab,val,foot){return `<div class="kpi"><div class="lab">${esc(lab)}</div><div class="val" style="font-size:19px">${esc(val)}</div><div class="foot">${esc(foot)}</div></div>`;}
+function barChart(items){
+  if(!items||!items.length)return '<span class="muted">无数据</span>';
+  const max=Math.max(...items.map(d=>d.max!=null?d.max:Math.abs(d.value)),0.0001);
+  return '<div class="bchart">'+items.map(d=>{const pct=Math.min(100,Math.abs(d.value)/max*100);const tag=d.tag!=null?d.tag:round2(d.value);
+    return `<div class="brow"><div class="blab" title="${esc(d.label)}">${esc(d.label)}</div>
+    <div class="btrack"><i style="width:${pct}%;background:${d.color||'linear-gradient(90deg,var(--brand),var(--brand2))'}"></i></div>
+    <div class="bval">${esc(tag)}</div></div>`;}).join('')+'</div>';
+}
+function barChartCapped(items,head,tail){
+  // 长榜单只默认展示 Top/Bottom,中间折叠,避免竖排过长喧宾夺主
+  if(!items||!items.length)return '<span class="muted">无数据</span>';
+  const arr=[...items].sort((a,b)=>b.value-a.value);
+  if(arr.length<=head+tail+2)return barChart(arr);
+  const mid=arr.slice(head,arr.length-tail);
+  return `<div class="sub" style="margin-bottom:2px">🔝 前 ${head} 名</div>${barChart(arr.slice(0,head))}
+    <details style="margin:6px 0"><summary style="cursor:pointer;color:var(--brand);font-size:13px">展开中间 ${mid.length} 位 ▾</summary><div style="margin-top:4px">${barChart(mid)}</div></details>
+    <div class="sub" style="margin-bottom:2px">🔻 末 ${tail} 名</div>${barChart(arr.slice(-tail))}`;
+}
+function histogramSVG(vals,passLine){
+  if(!vals.length)return '<span class="muted">无数据</span>';
+  const W=360,H=150,padL=24,padR=14,padT=16,padB=26,nb=10,min=0,max=100;
+  const bins=new Array(nb).fill(0);
+  vals.forEach(v=>{let b=Math.floor((v-min)/(max-min)*nb);b=Math.max(0,Math.min(nb-1,b));bins[b]++;});
+  const bm=Math.max(...bins,1),bw=(W-padL-padR)/nb,plotH=H-padT-padB;
+  const mean=vals.reduce((a,b)=>a+b,0)/vals.length;
+  let rects='';
+  for(let i=0;i<nb;i++){const h=(bins[i]/bm)*plotH;const x=padL+i*bw,y=H-padB-h;
+    rects+=`<rect x="${x+1.5}" y="${y}" width="${bw-3}" height="${h}" fill="url(#hg)" rx="3"></rect>`;
+    if(bins[i])rects+=`<text x="${x+bw/2}" y="${y-3}" font-size="10" fill="#64748b" text-anchor="middle">${bins[i]}</text>`;}
+  const xf=v=>padL+((v-min)/(max-min))*(W-padL-padR);
+  const ticks=[0,25,50,75,100].map(t=>`<text x="${xf(t)}" y="${H-8}" font-size="10" fill="#94a3b8" text-anchor="middle">${t}</text>`).join('');
+  const px=xf(passLine), mx=xf(mean);
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+    <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#818cf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>
+    <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#cbd5e1"/>${rects}${ticks}
+    <line x1="${mx}" y1="${padT}" x2="${mx}" y2="${H-padB}" stroke="#0ea5e9" stroke-dasharray="3 3"/><text x="${mx+2}" y="${padT+9}" font-size="10" fill="#0ea5e9">均值 ${round2(mean)}</text>
+    <line x1="${px}" y1="${padT}" x2="${px}" y2="${H-padB}" stroke="var(--bad)" stroke-dasharray="4 3"/><text x="${px+2}" y="${padT+21}" font-size="10" fill="var(--bad)">通过线 ${round2(passLine)}</text></svg>`;
+}
+function clusterScatter(cl,names){
+  const labels=cl.labels||{},coords=cl.coords||{},ids=Object.keys(coords);
+  if(!ids.length)return '<span class="muted">无数据</span>';
+  const xs=ids.map(i=>coords[i][0]),ys=ids.map(i=>coords[i][1]);
+  const minx=Math.min(...xs,-1),maxx=Math.max(...xs,1),miny=Math.min(...ys,-1),maxy=Math.max(...ys,1);
+  const W=320,H=160,pad=26;
+  const sx=v=>pad+((v-minx)/((maxx-minx)||1))*(W-2*pad), sy=v=>H-pad-((v-miny)/((maxy-miny)||1))*(H-2*pad);
+  const pts=ids.map(i=>`<circle cx="${sx(coords[i][0])}" cy="${sy(coords[i][1])}" r="6" fill="${clusterColor(labels[i])}" opacity="0.85"/><text x="${sx(coords[i][0])+8}" y="${sy(coords[i][1])+3}" font-size="11" fill="#334155">${esc(String(names[i]||i).slice(0,6))}</text>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${pts}</svg>`;
+}
+async function loadAnalytics(){
+  const host=document.getElementById('v-analytics');
+  const sklBlock='<div class="skl" style="height:170px;margin-top:12px"></div>';
+  const steps=['接入多源数据(简历 / JD / 沙盒 / 面试)','沙盒执行:code_exec 比对标准答案','交叉核验一致性 + 阈值标定','群体聚类 · 驱动因子 · 公平/异常'];
+  host.innerHTML=`<div class="panel">
+    <div style="font-weight:600"><span class="spin"></span>正在接入多源数据并做群体挖掘(沙盒实际运行 + 交叉核验)…</div>
+    <ul class="ld-steps" id="ld-steps">${steps.map((s,i)=>`<li id="ls-${i}"><span class="dot">○</span>${s}</li>`).join('')}</ul>
+    <div class="kpis" style="margin-top:14px">${'<div class="skl" style="height:78px"></div>'.repeat(5)}</div>
+    <div class="grid2" style="margin-top:12px">${sklBlock}${sklBlock}</div>
+  </div>`;
+  // 分步推进提示(纯前端节奏,给长计算一个进度感;数据回来即停)
+  let si=0; const advance=()=>{ const cur=document.getElementById('ls-'+si); if(!cur)return;
+    for(let k=0;k<si;k++){const e=document.getElementById('ls-'+k); if(e){e.className='done'; e.querySelector('.dot').textContent='✓';}}
+    cur.className='act'; cur.querySelector('.dot').textContent='◆'; si++; };
+  advance(); const ldTimer=setInterval(()=>{ if(si<steps.length) advance(); }, 1600);
+  let r; try{ r=await jget('/api/cohort_analytics'); }catch(e){ clearInterval(ldTimer); host.innerHTML='<div class="panel"><div class="empty">加载失败</div></div>'; return; }
+  clearInterval(ldTimer);
+  if(!r.ok||r.n===0){ host.innerHTML=`<div class="panel"><div class="empty">📊 ${esc(r.note||'暂无数据集')}</div></div>`; return; }
+  const names=r.names||{}, co=r.cohort, mi=r.mining, cal=r.calibration;
+  const vbadge=v=>v?'<span class="pill p-adv">工具核验一致 ✓</span>':'<span class="pill p-hold">回退参考值</span>';
+  const calCards=cal?`<div class="kpis">
+    ${kpiMini('数据驱动通过线',cal.pass_threshold,'ROC/Youden 选阈')}
+    ${kpiMini('Youden J',cal.youden_j==null?'—':cal.youden_j,'分割优度')}
+    ${kpiMini('评分效度 r',cal.validity_correlation==null?'—':cal.validity_correlation,'面试分↔入职评分')}
+    ${kpiMini('历史样本 n',cal.n,'校准数据量')}
+    ${kpiMini('分布 μ/σ',cal.mean+' / '+cal.std,'历史面试分')}</div>`:'';
+  const totals=co.ranking.map(x=>x.total);
+  // 客户端统计摘要(基于总分):均值/中位数/标准差/极差/通过率(≥通过线)
+  const _sorted=[...totals].sort((a,b)=>a-b), _n=_sorted.length;
+  const _mean=totals.reduce((a,b)=>a+b,0)/(_n||1);
+  const _median=_n?(_n%2?_sorted[(_n-1)/2]:(_sorted[_n/2-1]+_sorted[_n/2])/2):0;
+  const _std=Math.sqrt(totals.reduce((a,b)=>a+(b-_mean)**2,0)/(_n||1));
+  const _passRate=_n?Math.round(100*totals.filter(t=>t>=r.pass_threshold).length/_n):0;
+  const statsCard=`<div class="panel"><h3>📈 总分统计摘要</h3><div class="sub">对 ${_n} 位候选人的加权总分(满分 100)做基础分布统计</div>
+    <div class="statgrid">
+      <div class="statcell"><div class="v">${round2(_mean)}</div><div class="l">均值</div></div>
+      <div class="statcell"><div class="v">${round2(_median)}</div><div class="l">中位数</div></div>
+      <div class="statcell"><div class="v">${round2(_std)}</div><div class="l">标准差</div></div>
+      <div class="statcell"><div class="v">${_sorted[0]||0}–${_sorted[_n-1]||0}</div><div class="l">分数区间</div></div>
+      <div class="statcell"><div class="v">${_passRate}%</div><div class="l">达通过线比例</div></div>
+    </div></div>`;
+  const zbars=co.ranking.map(x=>({label:(names[x.candidate_id]||x.candidate_id)+'('+x.total+')',value:x.z,color:x.z<0?'var(--bad)':'var(--brand)'}));
+  const fr=co.fairness, grates=Object.entries(fr.group_rates||{}).map(([g,v])=>({label:'组 '+g,value:v,max:1,color:'var(--teal)'}));
+  const cl=mi.clusters;
+  const dr=(mi.drivers||[]).map(d=>({label:d.dimension,value:Math.abs(d.corr),max:1,color:d.corr<0?'var(--warn)':'var(--brand)',tag:d.corr}));
+  const an=mi.anomalies||{};
+  const outHtml=(an.outliers||[]).length?an.outliers.map(o=>`<div class="finding f-warn"><b>${esc(names[o.candidate_id]||o.candidate_id)}</b>:${o.reasons.map(esc).join('、')}</div>`).join(''):'<span class="muted">无显著离群候选人</span>';
+  const proc=(label,ex,ver)=>ex?`<details style="margin-bottom:10px"><summary style="cursor:pointer">${esc(label)} · ${ver?'核验一致 ✓':'回退参考'} ${ex.ok?'(沙盒执行成功)':'(执行失败)'}</summary>
+     <div class="muted" style="font-size:13px;margin:6px 0">Agent 在沙盒里实际运行的 Python:</div><pre class="resume-box">${esc(ex.code||'')}</pre>
+     <div class="muted" style="font-size:13px;margin:6px 0">stdout:</div><pre class="resume-box">${esc(ex.stdout||'(无)')}</pre></details>`:'';
+  const dp=r.data_processing||{}, q=dp.quality||{}, st=dp.clean_steps||{};
+  const dpPanel=dp.sources?`<div class="panel"><h3>📥 多源数据接入 + 数据处理 ${q.verified?'<span class="pill p-adv">质量核验一致 ✓</span>':'<span class="pill p-hold">回退参考</span>'}</h3>
+     <div class="sub">3 类异构数据源 接入 → 清洗 → 校验 → 融合为统一记录;数据质量由 Agent 在沙盒用 <span class="tag">execute_python</span> 实际计算并交叉核验。</div>
+     ${dp.sources.map(s=>`<div class="reqrow"><div class="t"><b>${esc(s.name)}</b><small><br>格式 ${esc(s.format)} · ${esc(s.rows)} 行 · ${esc(s.path)}</small></div></div>`).join('')}
+     <div class="kpis" style="margin-top:10px">
+       ${kpiMini('原始记录',q.n_raw,'接入总行数')}
+       ${kpiMini('去重',st.dedup_removed,'重复投递/采集')}
+       ${kpiMini('缺失填补',st.imputed,'列均值填补')}
+       ${kpiMini('越界钳制',st.clamped,'0~100 之外')}
+       ${kpiMini('洁净记录',dp.n_clean,'可分析')}</div>
+     <div class="sub" style="margin-top:8px">原始 ${esc(q.n_raw)} 行 → 去重后 ${esc(q.unique)} 唯一 · 缺失单元 ${esc(q.missing_total)} 个 · 越界 ${esc(q.out_of_range)} 个 → 均已清洗。</div></div>`:'';
+  host.innerHTML=`
+   <div class="panel"><h3>数据集分析 · ${r.n} 位候选人(多源接入) ${vbadge(co.verified&&mi.verified&&q.verified)}</h3>
+     <div class="sub">这是对<b>多源候选人数据集</b>的复杂数据分析:接入清洗后,Agent 用 <span class="tag">execute_python</span> 在沙盒里实际运行代码计算群体统计/分群/相关/异常,并与确定性金标准逐项交叉核验(不一致则回退,绝不展示算错的数)。</div>${calCards}</div>
+   ${dpPanel}
+   ${statsCard}
+   <div class="grid2">
+     <div class="panel"><h3>📊 分数分布</h3><div class="sub">直方图 · 蓝虚线=均值 · 红虚线=数据驱动通过线</div>${histogramSVG(totals,r.pass_threshold)}</div>
+     <div class="panel"><h3>🏅 群体排名(z-score 校准)</h3><div class="sub">z<0(红)= 低于群体均值 · 共 ${zbars.length} 位。<b>跨岗位共用同一套胜任力维度框架</b>,总分反映岗位内相对表现,不同岗位间的绝对分仅供横向参考。</div>${barChartCapped(zbars,10,10)}</div>
+   </div>
+   <div class="grid2">
+     <div class="panel"><h3>⚖️ 公平性 · 四五规则</h3><div class="sub">各组录用率;不利影响比 = ${fr.impact_ratio==null?'不适用':esc(fr.impact_ratio)} ${fr.four_fifths_pass===true?'<span class="pill p-adv">通过(≥0.8)</span>':(fr.four_fifths_pass===false?'<span class="pill p-rej">不通过(<0.8)</span>':'')}</div>${barChart(grates)}</div>
+     <div class="panel"><h3>🧩 候选人分群(KMeans)</h3><div class="sub">k=${esc(cl.k)} · 轮廓系数 ${esc(cl.silhouette)}</div>${clusterScatter(cl,names)}
+       <div style="margin-top:8px">${Object.entries(cl.names||{}).map(([c,nm])=>`<span class="pill" style="background:${clusterColor(+c)};color:#fff;margin-right:6px">簇${esc(c)}:${esc(nm)}</span>`).join('')}</div></div>
+   </div>
+   <div class="grid2">
+     <div class="panel"><h3>🎯 录用驱动因素(维度 ↔ 总分相关)</h3><div class="sub">按 |相关系数| 降序</div>${barChart(dr)}</div>
+     <div class="panel"><h3>🚨 异常 / 风险离群(IQR)</h3><div class="sub">总分 IQR 区间 [${esc(an.lower)}, ${esc(an.upper)}] 之外、或命中关键核验 / 沙盒差距</div>${outHtml}</div>
+   </div>
+   <div class="panel"><h3>🔬 分析过程可观测(Agent 真用工具,非写死)</h3>
+     ${proc('① 多源数据质量核验',q.tool_exec,q.verified)}
+     ${proc('② 群体排名 / 公平性分析',co.tool_exec,co.verified)}
+     ${proc('③ 驱动相关 / 异常挖掘',mi.tool_exec,mi.verified)}</div>`;
+}
+
+/* ===== 看板 ===== */
+async function resetDemo(){
+  if(!confirm('确认把所有候选人重置到「基线版本」?\n\n本次演示/测试中新增的候选人、跑过的评估、阶段流转都会被还原到预设状态。\n简历、看板、群体数据洞察会同步更新。此操作不可撤销。'))return;
+  const btn=document.getElementById('resetBtn'); if(btn){btn.disabled=true;btn.textContent='重置中…';}
+  const r=await jpost('/api/demo/reset',{});
+  if(btn){btn.disabled=false;btn.textContent='↺ 重置到基线版本';}
+  if(r&&r.ok){
+    toast('已重置到基线版本 · 候选人 '+r.apps+' 位');
+    REQ=''; boardQuery=''; onlyReview=false;
+    stopBoardPoll();
+    loadBoard();
+  }else{
+    toast((r&&r.error)||'重置失败');
+  }
+}
+function sklBars(n){return Array.from({length:n}).map(()=>'<div class="skl" style="height:76px;margin-bottom:9px"></div>').join('');}
+let _board={};
+async function loadBoard(){
+  const bh=document.getElementById('v-board');
+  bh.innerHTML=`<div class="cols">${BOARD_STAGES.map(([k,l])=>`<div class="col"><h4>${l}<span class="c"></span></h4>${sklBars(2)}</div>`).join('')}</div>`;
+  _board=await jget('/api/board'+(REQ?('?req_id='+REQ):''));
+  fillReqSel([].concat(...Object.values(_board)).map(a=>({req_id:a.req_id,title:a.req_title})));
+  const total=Object.values(_board).reduce((s,v)=>s+v.length,0);
+  if(total===0){document.getElementById('v-board').innerHTML=
+    `<div class="panel"><div class="empty">🗂️ 还没有候选人<br><span style="font-size:14px">先「发起招聘需求」,再把<b>投递链接</b>发给候选人或自己「录入候选人」。</span><div class="actbar" style="justify-content:center"><button class="btn primary" onclick="nav('req')">发起需求</button><button class="btn" onclick="nav('new')">录入候选人</button><button class="btn" onclick="copyApply()">复制投递链接</button></div></div></div>`;
+   return;}
+  document.getElementById('v-board').innerHTML=`
+    <div class="toolbar">
+      <input class="inp" id="bq" style="max-width:220px" placeholder="🔍 搜候选人/岗位" value="${esc(boardQuery)}" oninput="boardQuery=this.value;rerenderBoardCols()"/>
+      <label style="font-size:14px;color:var(--mut)"><input type="checkbox" ${onlyReview?'checked':''} onchange="onlyReview=this.checked;rerenderBoardCols()"/> 仅看需人工复核</label>
+      <span class="grow"></span>
+      ${can('assess')?`<button class="btn" id="resetBtn" onclick="resetDemo()" title="把所有候选人恢复到预设的基线版本(简历/看板/评估/群体分析同步重置),便于反复测试或录制">↺ 重置到基线版本</button>`:''}
+    </div>
+    <div class="board-legend">
+      <span style="font-weight:600;color:var(--ink)">环节主体:</span>
+      <span><span class="lg ac-auto">⚙ 系统</span> 规则化初筛门控</span>
+      <span><span class="lg ac-ai">🤖 AI 自动</span> AI 面试 + 数字分身沙盒,Agent 全自动完成</span>
+      <span><span class="lg ac-human">🧑 人工</span> 招聘方复试与录用决策(人不被替代)</span>
+    </div>
+    <details class="panel" style="padding:12px 16px;margin-bottom:12px" open>
+      <summary style="cursor:pointer;font-weight:650">📖 各流程阶段说明(点击收起)</summary>
+      <div style="display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px">
+        ${BOARD_STAGES.map(([k,l])=>{const am=ACTOR_META[STAGE_ACTOR[k]]||ACTOR_META.end;return `<div style="flex:1;min-width:230px;font-size:13.6px;line-height:1.5"><span class="actor-tag ${am.c}" style="margin:0 6px 0 0">${am.t}</span><b>${l}</b> — <span class="muted">${STDESC[k]||''}</span></div>`;}).join('')}
+      </div></details>
+    <div class="mobhint">← 左右滑动查看各阶段 →</div>
+    <div class="cols" id="cols"></div>`;
+  rerenderBoardCols();
+  startBoardPoll();
+}
+let _boardTimer=null;
+function _hasActiveInterview(){return Object.values(_board).some(l=>l.some(a=>a.interview&&a.interview.active));}
+function stopBoardPoll(){if(_boardTimer){clearInterval(_boardTimer);_boardTimer=null;}}
+function startBoardPoll(){
+  stopBoardPoll();
+  if(!_hasActiveInterview())return;   // 仅在有「面试进行中」时才轮询,避免无谓请求
+  _boardTimer=setInterval(async()=>{
+    if(document.getElementById('v-board').style.display==='none'){stopBoardPoll();return;}
+    _board=await jget('/api/board'+(REQ?('?req_id='+REQ):''));
+    rerenderBoardCols();
+    if(!_hasActiveInterview())stopBoardPoll();   // 面试都结束了就停
+  },8000);
+}
+function rerenderBoardCols(){
+  const el=document.getElementById('cols'); if(!el)return;
+  const q=(boardQuery||'').trim().toLowerCase();
+  el.innerHTML=BOARD_STAGES.map(([k,label])=>{
+    let list=(_board[k]||[]).slice();
+    // 「投递」瞬时被自动初筛;AI 面试 / 沙盒是自动「AI 评估」过渡态 —— 都并入「初筛」列展示
+    if(k==='screening'){list=list.concat(_board['applied']||[],_board['interview']||[],_board['sandbox']||[]);}
+    if(onlyReview)list=list.filter(a=>a.needs_review);
+    if(q)list=list.filter(a=>(a.candidate||'').toLowerCase().includes(q)||(a.req_title||'').toLowerCase().includes(q));
+    // 人工复试队列按处理优先级排序:面试↔沙盒背离/需复核优先(高价值人工介入),其次按推荐(advance→其它),再按总分
+    if(k==='human_interview'){
+      const _pri=a=>((a.sandbox_flag||a.needs_review)?0:1);
+      const _rp=a=>{const r=String(a.recommendation||'').toLowerCase();return /advance|offer|strong|hire/.test(r)?0:(/hold|review/.test(r)?1:2);};
+      list.sort((x,y)=>_pri(x)-_pri(y)||_rp(x)-_rp(y)||((y.total||0)-(x.total||0)));
+    }
+    const cards=list.map(a=>cardHtml(a,k)).join('')||'<div class="muted" style="font-size:13px;padding:6px">—</div>';
+    const am=ACTOR_META[STAGE_ACTOR[k]]||ACTOR_META.end;
+    return `<div class="col ${am.c}"><h4 title="${esc(STDESC[k]||'')}"><span style="cursor:help">${label} <span class="muted" style="font-weight:400">ⓘ</span></span><span class="c">${list.length}</span></h4><div class="actor-tag ${am.c}" title="该环节由谁执行">${am.t}</div>${cards}</div>`;
+  }).join('');
+}
+function cardHtml(a,stage){
+  const [txt,cls]=rec(a.recommendation);
+  const active=a.interview&&a.interview.active;
+  // 唯一的实时状态徽标:面试进行中
+  const iv=active
+    ? `<span class="pill" style="background:#dbeafe;color:#1d4ed8" title="候选人正在与 AI 面试官对话">🔴 面试进行中 ${a.interview.answered}/${a.interview.total}</span>`:'';
+  // 复核信号统一收敛成一枚琥珀色 pill(需人工复核 或 面试↔沙盒背离),细节放 tooltip
+  const needRev=a.needs_review||(a.sandbox_flag&&a.sandbox_overall!=null);
+  const revTip=(a.sandbox_flag&&a.sandbox_overall!=null)
+    ? `沙盒实操分 ${a.sandbox_overall}${a.sandbox_gap!=null?(' 与面试印象分相差 '+a.sandbox_gap):''},建议人工复核`
+    : 'Agent 对该候选人存在不确定,建议人工复核';
+  const rev=needRev?`<span class="pill p-rev" title="${esc(revTip)}">⚠ 建议复核</span>`:'';
+  const sc=a.total!=null?('总分 '+a.total+(a.sandbox_overall!=null?(' · 沙盒 '+a.sandbox_overall):'')):(a.similarity!=null?('匹配 '+a.similarity):'待评估');
+  const p=a.total!=null?a.total:0;
+  const ring=a.total!=null?`<div class="ring" style="--p:${p}"><i>${a.total}</i></div>`:'';
+  const job=(!REQ&&a.req_title)?`<div class="jobtag">📌 ${esc(a.req_title)}</div>`:'';
+  // 次级信息统一走低饱和 meta 行(沙盒实操标记 / 停留时长),不再用多色 pill 混排
+  const meta=[];
+  if(a.sandbox_has_run)meta.push('<span class="b" title="可查看数字分身在实操沙盒内的完整运行流程:自动编写代码 → 隔离执行 → 对标准答案客观判分">🧪 沙盒实操</span>');
+  if(a.waiting&&!active)meta.push('<span class="b" title="在本阶段已停留">⏱ '+esc(a.waiting)+'</span>');
+  const metaLine=meta.length?`<div class="cmeta">${meta.join('')}</div>`:'';
+  // 不通过卡片:明确标出在哪个阶段被淘汰
+  const REJLBL={applied:'投递阶段',screening:'初筛未通过',interview:'AI 评估后未通过',sandbox:'AI 评估后未通过',human_interview:'人工复试后未通过',decision:'决策未通过'};
+  const rejLine=(stage==='rejected'&&a.rejected_from)?`<div class="rejfrom" title="该候选人在此阶段被淘汰">⛔ ${esc(REJLBL[a.rejected_from]||a.rejected_from)}</div>`:'';
+  let act='';
+  if(stage==='screening'&&can('assess'))
+    act=`<div style="margin-top:8px"><button class="btn primary" style="padding:5px 10px;font-size:13px" onclick="event.stopPropagation();runAssess('${a.app_id}')">▶ 运行 AI 评估(AI面试+沙盒)</button></div>`;
+  else if(stage==='human_interview'&&canHI())
+    act=`<div style="margin-top:8px"><button class="btn primary" style="padding:5px 10px;font-size:13px" onclick="event.stopPropagation();openDetail('${a.app_id}')">🗣 进行人工复试</button></div>`;
+  else if(stage==='rejected'){
+    const hiBtn=a.has_hi
+      ? `<button class="btn" style="padding:5px 9px;font-size:13px" onclick="event.stopPropagation();openHumanReason('${a.app_id}')">🧑 人工评价</button>`
+      : `<button class="btn" style="padding:5px 9px;font-size:13px;opacity:.45;cursor:not-allowed" disabled title="该候选人未进入人工复试阶段,无人工评价">🧑 人工评价</button>`;
+    const rot=can('route')?`<button class="btn" style="padding:5px 9px;font-size:13px" onclick="event.stopPropagation();openRotation('${a.app_id}')">🔀 跨岗位流转测试</button>`:'';
+    act=`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+      <button class="btn" style="padding:5px 9px;font-size:13px" onclick="event.stopPropagation();openAiReason('${a.app_id}')">🤖 AI 评价</button>
+      ${hiBtn}${rot}</div>`;
+  }
+  return `<div class="ccard" role="button" tabindex="0" aria-label="查看 ${esc(a.candidate)} 的评估详情" onclick="openDetail('${a.app_id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${a.app_id}')}">
+    <div class="nm"><span>${esc(a.candidate)}</span>${ring}</div>
+    <div class="sc">${a.recommendation?('<span class="pill '+cls+'">'+txt+'</span> '):''}${iv}${rev}</div>
+    <div class="sc">${sc}</div>${rejLine}${metaLine}${job}${act}</div>`;
+}
+
+/* ===== 候选人简历 ===== */
+let _CANDS=[];
+let _candSort='time_desc';
+function setCandSort(v){_candSort=v;renderCandidates();}
+async function loadCandidates(){
+  const host=document.getElementById('v-candidates');
+  host.innerHTML=`<div class="panel"><h3>候选人简历</h3>${sklBars(4)}</div>`;
+  _CANDS=await jget('/api/candidates'+(REQ?('?req_id='+REQ):''));
+  fillReqSel(_CANDS.map(c=>({req_id:c.req_id,title:c.req_title})));
+  renderCandidates();
+}
+function renderCandidates(){
+  const host=document.getElementById('v-candidates');
+  const list=_CANDS.slice();
+  if(!list.length){host.innerHTML=`<div class="panel"><div class="empty">👤 还没有候选人<br><span style="font-size:14px">先「发起招聘需求」并「录入候选人」,这里会展示每位候选人的原始简历。</span></div></div>`;return;}
+  const cmp={
+    time_desc:(x,y)=>(y.submitted_at||'').localeCompare(x.submitted_at||''),
+    time_asc:(x,y)=>(x.submitted_at||'').localeCompare(y.submitted_at||''),
+    role:(x,y)=>(x.req_title||'').localeCompare(y.req_title||'','zh')||(y.submitted_at||'').localeCompare(x.submitted_at||''),
+    stage:(x,y)=>((_STAGE_ORDER[x.stage]??9)-(_STAGE_ORDER[y.stage]??9))||(y.submitted_at||'').localeCompare(x.submitted_at||''),
+  }[_candSort]||(()=>0);
+  list.sort(cmp);
+  const opt=(v,t)=>`<option value="${v}"${_candSort===v?' selected':''}>${t}</option>`;
+  const canDel=can('assess');   // HR/管理员
+  const sorter=`<span style="float:right;font-weight:400;font-size:13px">排序:
+    <select class="inp" style="width:auto;display:inline-block;padding:3px 8px;font-size:13px" onchange="setCandSort(this.value)">
+      ${opt('time_desc','投递时间(新→旧)')}${opt('time_asc','投递时间(旧→新)')}${opt('role','岗位类别')}${opt('stage','流转阶段')}
+    </select></span>`;
+  host.innerHTML=`<div class="panel"><h3>候选人简历 · ${list.length}${sorter}</h3><div class="sub">每位进入流程的候选人及其原始简历,点击展开查看原文</div>
+    ${list.map(c=>`<div class="ccard" style="margin-bottom:9px;cursor:default">
+      <div class="nm"><span>${esc(c.candidate)}</span><span class="pill p-hold">${esc(STLABEL[c.stage]||c.stage)}</span></div>
+      <div class="sc">📌 ${esc(c.req_title)} · <a href="javascript:void(0)" onclick="openDetail('${c.app_id}')">查看评估详情 →</a>
+        ${canDel?`<a href="javascript:void(0)" style="color:var(--bad);margin-left:10px" onclick="delCandidate('${c.app_id}','${esc(c.candidate)}')">🗑 删除</a>`:''}</div>
+      <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut)">展开 / 收起简历原文</summary>
+        ${c.resume_text?`<div class="a4-wrap" style="padding:16px"><div class="a4-page" style="padding:40px 44px"><div class="resume-md" style="background:none;border:none;padding:0">${mdDoc(c.resume_text)}</div></div></div>`:'<div class="resume-md" style="margin-top:8px"><span class="muted">(暂无简历内容)</span></div>'}</details>
+    </div>`).join('')}</div>`;
+}
+async function delCandidate(id,name){
+  if(!confirm('确认彻底删除候选人「'+name+'」?\n将同时清除其申请、简历、面试记录等所有本地记录,且不可恢复。'))return;
+  const r=await jpost('/api/candidate/'+id+'/delete',{});
+  if(r&&r.ok){toast('已删除候选人「'+(r.candidate||name)+'」');_CANDS=_CANDS.filter(c=>c.app_id!==id);renderCandidates();}
+  else toast((r&&r.error)||'删除失败');
+}
+
+/* ===== 待办 ===== */
+let _INBOX=[];
+let _inboxSort='time_desc';
+const _STAGE_ORDER={applied:0,screening:1,interview:2,sandbox:3,human_interview:4,decision:5,offer:6,rejected:7};
+function setInboxSort(v){_inboxSort=v;renderInbox();}
+async function loadInbox(){
+  _INBOX=await jget('/api/inbox?user_id='+encodeURIComponent(ME.user_id));
+  renderInbox();
+}
+function renderInbox(){
+  const list=_INBOX.slice();
+  const host=document.getElementById('v-inbox');
+  if(!list.length){host.innerHTML=`<div class="panel"><div class="empty">📭 暂无待办<br><span style="font-size:14px">需人工复核或转交给你的简历会出现在这里。</span></div></div>`;return;}
+  // 排序:投递时间(新→旧/旧→新)/ 岗位类别 / 阶段
+  const cmp={
+    time_desc:(x,y)=>(y.submitted_at||'').localeCompare(x.submitted_at||''),
+    time_asc:(x,y)=>(x.submitted_at||'').localeCompare(y.submitted_at||''),
+    role:(x,y)=>(x.req_title||'').localeCompare(y.req_title||'','zh')||(y.submitted_at||'').localeCompare(x.submitted_at||''),
+    stage:(x,y)=>((_STAGE_ORDER[x.stage]??9)-(_STAGE_ORDER[y.stage]??9))||(y.submitted_at||'').localeCompare(x.submitted_at||''),
+  }[_inboxSort]||(()=>0);
+  list.sort(cmp);
+  const opt=(v,t)=>`<option value="${v}"${_inboxSort===v?' selected':''}>${t}</option>`;
+  const sorter=`<span style="float:right;font-weight:400;font-size:13px">排序:
+    <select class="inp" style="width:auto;display:inline-block;padding:3px 8px;font-size:13px" onchange="setInboxSort(this.value)">
+      ${opt('time_desc','投递时间(新→旧)')}${opt('time_asc','投递时间(旧→新)')}${opt('role','岗位类别')}${opt('stage','流转阶段')}
+    </select></span>`;
+  host.innerHTML=`<div class="panel"><h3>待我处理 · ${list.length}${sorter}</h3><div class="sub">登录角色:${esc(ROLELABEL[ME.role]||ME.role)} · 点卡片看详情,或在卡片内直接处理</div>
+    ${list.map(a=>{const[rt,rc]=rec(a.recommendation);
+      const canDec=(a.stage==='decision'&&can('decide')), canRt=(a.stage==='decision'&&can('route'));
+      const pend=a.pending_decision?(a.pending_decision==='offer'?'通过':a.pending_decision==='reject'?'拒绝':a.pending_decision):'';
+      // 待会签:HR 已提议、路由到我复签 → 明确提示是「会签」而非重新决策
+      const cosign=pend?`<span class="pill p-hold" title="HR 已提议,等待你会签确认">🖋 待会签:HR 提议${pend}</span>`:'';
+      const acts=(canDec||canRt)?`<div class="actbar" style="margin-top:9px" onclick="event.stopPropagation()">
+        ${canDec?`<button class="btn primary" onclick="inboxDecide('${a.app_id}','offer',event)">✅ ${pend?'会签通过':'通过'}</button>
+          <button class="btn danger" onclick="inboxDecide('${a.app_id}','reject',event)">✕ ${pend?'会签拒绝':'拒绝'}</button>
+          <button class="btn" onclick="inboxDecide('${a.app_id}','hold',event)">⏸ 暂缓</button>`:''}
+        ${canRt?`<button class="btn" onclick="inboxRoute('${a.app_id}',event)">↪ 转交用人部门</button>`:''}
+        <button class="btn" onclick="openDetail('${a.app_id}');event.stopPropagation()">🔍 详情</button></div>`:'';
+      return `<div class="ccard" role="button" tabindex="0" aria-label="查看 ${esc(a.candidate)}" style="margin-bottom:9px" onclick="openDetail('${a.app_id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openDetail('${a.app_id}')}">
+      <div class="nm"><span>${esc(a.candidate)}</span>${cosign}${a.needs_review?'<span class="pill p-rev">需人工复核</span>':''}${a.waiting?('<span class="wait" title="等待处理时长">⏱ '+esc(a.waiting)+'</span>'):''}</div>
+      <div class="sc">${a.req_title?('📌 '+esc(a.req_title)+' · '):''}阶段 <b>${esc(STLABEL[a.stage]||a.stage)}</b> · 推荐 ${a.recommendation?('<span class="pill '+rc+'">'+rt+'</span>'):'—'}</div>
+      ${acts}</div>`;}).join('')}</div>`;
+}
+async function inboxDecide(id,x,ev){ ev&&ev.stopPropagation();
+  if((x==='offer'||x==='reject')&&!confirm('确认对该候选人提交「'+(x==='offer'?'通过':'拒绝')+'」?'))return;
+  const r=await jpost('/api/decide',{app_id:id,decision:x});
+  if(r&&r.ok===false){toast(r.error||'操作失败');return;}
+  toast(r.message||({offer:'已通过(发 Offer)',reject:'已拒绝',hold:'已暂缓 / 保留观察'}[x]||'已处理')); loadInbox();
+}
+async function inboxRoute(id,ev){ ev&&ev.stopPropagation();
+  const dep=ROUTE_USERS.find(u=>u.role==='department')||ROUTE_USERS[0];
+  if(!dep||!dep.user_id){toast('无可转交对象');return;}
+  const r=await jpost('/api/route',{app_id:id,to_owner:dep.user_id,note:'转交复核'});
+  if(r&&r.ok===false){toast(r.error||'转交失败');return;}
+  toast('已转交用人部门复核'); loadInbox();
+}
+
+/* ===== 详情 ===== */
+function clearTurnHl(){
+  document.querySelectorAll('.qa .row.hl').forEach(r=>r.classList.remove('hl'));
+  // 还原被高亮的支撑语句
+  document.querySelectorAll('.qa mark.qmark').forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize();});
+}
+// 在指定轮次气泡内高亮"具体支撑语句"(证据 quote);best-effort:整段命中 → 前缀命中
+function _hlQuote(turnEl,quote){
+  const bub=turnEl&&turnEl.querySelector('.bub'); if(!bub||!quote)return;
+  const q=String(quote).trim(); if(q.length<2)return;
+  const find=(needle)=>{const w=document.createTreeWalker(bub,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){const i=n.nodeValue.indexOf(needle);if(i>=0)return[n,i];}return null;};
+  let hit=find(q), qlen=q.length;
+  if(!hit){const pre=q.slice(0,Math.min(14,q.length));hit=find(pre);}
+  if(!hit)return;
+  const node=hit[0], bi=hit[1], val=node.nodeValue, end=Math.min(val.length,bi+qlen);
+  const mark=document.createElement('mark');mark.className='qmark';mark.textContent=val.slice(bi,end);
+  const after=document.createTextNode(val.slice(end));
+  node.nodeValue=val.slice(0,bi);
+  node.parentNode.insertBefore(after,node.nextSibling);
+  node.parentNode.insertBefore(mark,after);
+  mark.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function jumpTurn(idx,quote){
+  const el=document.getElementById('qa-turn-'+idx);
+  if(!el){toast&&toast('该证据对应的对话轮次未在回放中');return;}
+  clearTurnHl();
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash','hl');
+  if(quote)setTimeout(()=>_hlQuote(el,quote),260);
+  // 持续高亮,直到点击其它地方(点击证据本身或该气泡不清除)
+  setTimeout(()=>{document.addEventListener('click',function _clr(ev){
+    if(ev.target.closest && (ev.target.closest('#qa-turn-'+idx)||ev.target.closest('.ev'))) return;
+    clearTurnHl(); document.removeEventListener('click',_clr);
+  });},0);
+}
+async function openDetail(id){
+  CUR=id; nav('detail');
+  const host=document.getElementById('v-detail'); host.innerHTML='<div class="panel"><div class="empty">加载中…</div></div>';
+  const d=await jget('/api/app/'+id); const rep=d.report, ap=d.application;
+  CUR_REP=rep; CUR_AP=ap;
+  const resumeHtml=d.resume_text?`<div class="panel"><h3>📄 原始简历 <button class="btn" style="float:right;padding:4px 11px;font-size:13px" onclick="printResume()" title="在新窗口打开可打印版,浏览器「另存为 PDF」即可导出">🖨 导出 PDF</button></h3><div class="a4-wrap"><div class="a4-page"><div id="resumeMd" class="resume-md" style="background:none;border:none;padding:0">${mdDoc(d.resume_text)}</div></div></div></div>`:'';
+  if(!rep){
+    const m=ap.match, sim='';
+    const matchHtml=m?`<div class="panel"><h3>📋 初筛匹配明细</h3>
+      <div class="sub">语义比对硬需求覆盖 ${Math.round((m.coverage||0)*100)}% · 命中 ${esc(m.matched)} / 共 ${esc(m.total)}(部分 ${esc(m.partial)}、缺失 ${esc(m.missing)})</div>
+      ${(m.items||[]).map(it=>{const s=it.status||it.match||'';const ic=s==='matched'?'✓':(s==='partial'?'≈':'✗');return `<div class="ev">${ic} ${esc(it.requirement||it.name||it.skill||it.text||JSON.stringify(it))}</div>`;}).join('')}</div>`:'';
+    if(ap.stage==='screening'){
+      host.innerHTML=`<div class="panel"><h3>${esc(ap.candidate_name)}</h3>
+        <div class="sub">✅ 已通过初筛${sim}。下一步由 Agent <b>自动运行 AI 评估</b>(AI 面试 + 数字分身沙盒),产出报告后进入<b>人工复试</b>。</div>
+        ${can('assess')?`<div class="actbar"><button class="btn primary" onclick="runAssess('${id}')">▶ 运行 AI 评估(AI 面试 + 数字分身沙盒)</button></div>`:'<div class="muted" style="font-size:13.5px">(由 HR 运行 AI 评估)</div>'}
+        <div class="muted" style="margin-top:10px;font-size:13.5px">AI 评估自动依次进行 <b>交互面试 → 五维评分 → 核验自纠 → 生成报告 → 数字分身沙盒</b>(几秒),完成后候选人流转到「人工复试」由人做最终判断。</div></div>
+        ${matchHtml}${resumeHtml}`;
+    } else if(ap.stage==='applied'){
+      host.innerHTML=`<div class="panel"><h3>${esc(ap.candidate_name)}</h3><div class="sub">⏳ 待初筛。</div></div>${resumeHtml}`;
+    } else if(ap.stage==='interview'){
+      const iv=d.interview, prog=iv?` · 已答 <b>${iv.answered}/${iv.total}</b> 题(当前考察「${esc(iv.dimension||'')}」)`:'';
+      host.innerHTML=`<div class="panel"><h3>${esc(ap.candidate_name)} <span class="pill" style="background:#dbeafe;color:#1d4ed8">🔴 面试进行中</span></h3>
+        <div class="sub">候选人正在与 AI 面试官实时对话${prog}。完成后将自动生成五维评估报告与回放。</div>
+        <div class="muted" style="font-size:13.5px;margin-top:8px">你也可以稍后刷新查看进度,或等候选人答完后回看完整问答回放。</div></div>${matchHtml}${resumeHtml}`;
+    } else {
+      host.innerHTML=`<div class="panel"><h3>${esc(ap.candidate_name)}</h3><div class="sub">❌ 初筛未通过${sim},已婉拒,未安排面试。</div></div>${matchHtml}${resumeHtml}`;
+    }
+    return;
+  }
+  const [txt,cls]=rec(rep.recommendation);
+  // 结构化速览:从维度分/核验发现推导「优势 / 风险 / 建议」,叙述折叠为二级信息
+  const _ds=(rep.dimension_scores||[]).map(s=>({name:s.dimension,pct:s.score/(s.max_score||100)}));
+  const _sorted=[..._ds].sort((a,b)=>b.pct-a.pct);
+  let _str=_sorted.filter(d=>d.pct>=0.7).slice(0,3).map(d=>d.name);
+  if(!_str.length&&_sorted.length)_str=[_sorted[0].name];
+  const _wk=_sorted.filter(d=>d.pct<0.6).slice(-3).map(d=>d.name);
+  const _warns=(rep.findings||[]).filter(f=>f.severity==='critical'||f.severity==='warning')
+    .map(f=>f.message).slice(0,3);
+  const _risk=[..._wk.map(n=>n+'维度偏弱'),..._warns];
+  const _sug={advance:'各维证据充分,建议进入下一轮 / 发 Offer。',
+    hold:'存在需复核项,建议人工核对证据后再决策。',
+    reject:'核心维度证据不足,暂不推荐推进。'}[rep.recommendation]||'建议结合证据人工研判。';
+  const chip=(t,c)=>`<span class="chip" style="background:${c}">${esc(t)}</span>`;
+  const structCard=`<div class="struct" style="display:flex;flex-wrap:wrap;gap:16px;margin-top:12px">
+    <div style="flex:1;min-width:180px"><div class="muted" style="margin-bottom:5px">✅ 优势</div>
+      ${_str.length?_str.map(t=>chip(t,'#dcfce7')).join(' '):'<span class="muted" style="font-size:13px">无突出优势</span>'}</div>
+    <div style="flex:1;min-width:180px"><div class="muted" style="margin-bottom:5px">⚠️ 风险</div>
+      ${_risk.length?_risk.map(t=>chip(t,'#fef3c7')).join(' '):'<span class="muted" style="font-size:13px">未见明显风险</span>'}</div>
+    <div style="flex:1;min-width:180px"><div class="muted" style="margin-bottom:5px">🧭 建议</div>
+      <div style="font-size:14px">${esc(_sug)}</div></div></div>`;
+  const _ovDims=new Set((rep.overrides||[]).map(o=>o.dimension));
+  const _canOv=can('decide')&&ap.status!=='done';
+  const _dimCard=(s)=>{const pct=Math.round(100*s.score/(s.max_score||100));
+    const isCustom=(s.group==='custom');
+    const ovBadge=_ovDims.has(s.dimension)?' <span class="pill p-hold" title="已人工纠正">人工</span>':'';
+    const editBtn=_canOv?` <a href="javascript:void(0)" onclick="overrideScore('${esc(s.dimension)}',${esc(s.max_score||5)},${esc(s.score)})" style="color:var(--brand);font-size:13px" title="人工纠正该维度分(带理由,留痕)">✎ 纠正</a>`:'';
+    const descLine=(isCustom&&s.description)?`<div class="muted" style="font-size:12.5px;margin:2px 0 6px">📐 Rubric:${esc(s.description)}</div>`:'';
+    const evs=(s.evidence||[]);
+    const evHtml=evs.map(e=>{const qj=encodeURIComponent(e.quote||'');
+      return `<div class="ev" role="button" tabindex="0" onclick="jumpTurn(${esc(e.turn_index)},decodeURIComponent('${qj}'))" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpTurn(${esc(e.turn_index)},decodeURIComponent('${qj}'))}" style="cursor:pointer" title="点击跳转到回放并高亮这句支撑语句">[轮次${esc(e.turn_index)}${e.grounded?' ✓接地':' ✗未接地'}]「${esc(e.quote)}」— ${esc(e.rationale)} <span style="color:var(--brand)">↪回放</span></div>`;}).join('');
+    const evBlock=evs.length?`<details class="dim-ev"><summary class="evtoggle">📎 ${evs.length} 条支撑证据(点击展开 / 收起,可跳转回放)</summary><div style="margin-top:2px">${evHtml}</div></details>`:'<div class="muted" style="font-size:13.5px;margin-top:6px">无引用证据</div>';
+    return `<div class="dim"${isCustom?' style="border-left:3px solid var(--brand);padding-left:10px"':''}><div class="top"><span>${esc(s.dimension)}${ovBadge}</span><span>${esc(s.score)}/${esc(s.max_score)} · 置信${esc(s.confidence)}${editBtn}</span></div>
+    ${descLine}<div class="bar"><i style="width:${pct}%"></i></div>
+    ${evBlock}</div>`;};
+  const _all=(rep.dimension_scores||[]);
+  const _core=_all.filter(s=>s.group!=='custom'), _cust=_all.filter(s=>s.group==='custom');
+  const _custAvg=_cust.length?(_cust.reduce((a,s)=>a+5*s.score/(s.max_score||5),0)/_cust.length).toFixed(1):0;
+  const dims=`<details open><summary class="evtoggle" style="font-size:14px;font-weight:600">📊 基础通用五维 · ${_core.length} 项(计入加权总分,可展开/收起)</summary>
+      <div style="margin-top:8px">${_core.map(_dimCard).join('')}</div></details>`
+    +(_cust.length?`<details open style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px">
+      <summary class="evtoggle" style="font-size:14px;font-weight:600;color:var(--brand)">🎯 岗位特定维度(Rubric)· ${_cust.length} 项 · 均分 ${_custAvg}/5(依简历+面试单独评估,不计入总分)</summary>
+      <div class="muted" style="font-size:12.5px;margin:6px 0">发布岗位时定义的专属维度,由 AI 按各自 Rubric 说明打分,与基础五维分区呈现,便于横向对比又不干扰通用总分。</div>
+      <div>${_cust.map(_dimCard).join('')}</div></details>`:'');
+  const finds=(rep.findings||[]).map(f=>`<div class="finding f-${f.severity==='critical'?'crit':f.severity==='warning'?'warn':'info'}">[${esc(f.type)}] ${esc(f.message)}${f.evidence_snippet?'<br><span class="muted">片段:'+esc(f.evidence_snippet)+'</span>':''}</div>`).join('')||'<span class="muted">无异常</span>';
+  const SB_METHOD={mock:['确定性适配度',`基于面试证据的确定性适配度评分 · N=${esc((rep.sandbox||{}).runs)} 次确定性重采样稳健化(非真随机模拟)`],
+    sim:['模拟适配度评估','该岗位以数字分身画像模拟真实任务表现,并用确定性启发式做一致性对照(用于尚未配置实操沙盒的岗位)'],
+    real:['实操沙盒·工具决策类','分身在真实业务任务上调用工具做决策,与标准答案逐条比对得客观 Task Success Rate'],
+    real_data:['实操沙盒·数据分析类','分身实际编写并运行 Python(code_exec 隔离执行)在真实数据上求解,数值对已核验标准答案得客观正确率'],
+    gdpevo:['实操沙盒·企业业务类','分身实际编写并运行 Python 跨真实企业业务表求解、产出结构化答案,由上游评测器按 rubric 加权判分']};
+  const sbCases=rep.sandbox?(rep.sandbox.evidence||[]).filter(e=>['real_task','real_case','real_note'].includes(e.source)):[];
+  const sbM=(rep.sandbox||{}).method||'mock', sbInfo=SB_METHOD[sbM]||[sbM,''];
+  const tl=(rep.sandbox&&rep.sandbox.timeline||[]);
+  const tlHtml=tl.length?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut)">🧭 展开场景叙事时间线(${tl.length} 步)</summary>
+    <div class="trace" style="margin-top:6px">${tl.map(s=>`<div class="t"><span class="k">步骤${esc(s.step)} · ${esc(s.action)}</span>${esc(s.observation||'')}</div>`).join('')}</div></details>`:'';
+  // 实操沙盒:分身在沙盒内的**具体运行流程**(读表/数据 → 写 Python → code_exec 隔离执行 → 产出答案 → 判分)
+  const _codebox='background:#0f172a;color:#e2e8f0;padding:10px 12px;border-radius:8px;overflow:auto;max-height:340px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;margin-top:6px';
+  const rr=(rep.sandbox&&rep.sandbox.run)||{};
+  const rrSteps=(rr.steps||[]);
+  const runHtml=rrSteps.length?`<details class="dim-ev" style="margin-top:8px" open><summary class="evtoggle">🔬 数字分身在沙盒内的运行流程(${esc(rr.engine||'')}${rr.retries?(' · 自纠 '+esc(rr.retries)+' 次'):''},点击展开 / 收起)</summary>
+    <div class="trace" style="margin-top:6px">${rrSteps.map(s=>`<div class="t"><span class="k">步骤${esc(s.step)} · ${esc(s.action)}</span>${esc(s.observation||'')}</div>`).join('')}</div>
+    ${rr.code?`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--brand);font-weight:600">🧑‍💻 展开分身编写的 Python 代码(${(rr.code||'').length} 字符)</summary><pre style="${_codebox}">${esc(rr.code)}</pre></details>`:''}
+    ${rr.result_preview?`<div class="sub" style="margin-top:6px"><b>结构化产出</b>:<code style="word-break:break-all">${esc(rr.result_preview)}</code></div>`:''}
+    ${rr.stdout?`<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--mut)">执行输出(stdout)</summary><pre style="${_codebox}">${esc(rr.stdout)}</pre></details>`:''}
+    ${rr.scored_by?`<div class="muted" style="margin-top:4px;font-size:13px">判分方式:${esc(rr.scored_by)}</div>`:''}
+  </details>`:'';
+  const sbWhy=`<details style="margin-top:8px"><summary style="cursor:pointer;color:var(--brand);font-weight:600">💡 为什么是数字分身沙盒?</summary>
+    <div class="sub" style="margin-top:6px;line-height:1.7">把候选人在面试中沉淀的<b>能力画像</b>克隆成"数字分身",让它在系统内、面试后<b>真实地把岗位业务做一遍</b>——用客观结果回答"到岗后能不能干好这份活"。四点不可替代:
+    <div style="margin-top:6px"><b>①&nbsp;突破面试时间边界</b> —— 真实业务是长周期多步骤的,一场面试装不下;分身可在面试后不占用候选人时间,把要几天才展开的任务完整跑完。</div>
+    <div style="margin-top:4px"><b>②&nbsp;隐私与真实性不再二选一</b> —— 企业真实数据/流程是隐私,不能摆进面试;面试只采集能力画像,真实业务任务放到系统内部由分身完成,候选人全程接触不到真实数据,却被真实业务标准检验。</div>
+    <div style="margin-top:4px"><b>③&nbsp;可规模化复刻评估</b> —— 分身可复制,能并行投入大量真实任务反复测评,短时间积累单场面试给不出的样本量,把"表现稳不稳、边界在哪"测清楚。</div>
+    <div style="margin-top:4px"><b>④&nbsp;人岗匹配扩到整个组织(简历流转)</b> —— 分身在当前岗位表现平平,不必直接淘汰;可流转到其它部门/岗位的沙盒再评估,回答"他最适合我们的哪个岗位"。</div>
+    <div class="muted" style="margin-top:6px;font-size:13px">注:抓"注水"只是副产品——沙盒 overall 与面试 overall 做一致性交叉校验,差距过大才标记复核。</div></div></details>`;
+  // 场景化叙事:工单卡片 + 注入的现实业务问题处置(把"分身在真实业务里踩坑并处置"可视化)
+  const sbInc=(rep.sandbox&&rep.sandbox.incidents)||null;
+  const incHtml=(sbInc&&sbInc.total)?`<div class="sub" style="margin-top:8px">🔧 注入 <b>${esc(sbInc.total)}</b> 个现实业务问题 · 妥善/基本解决 <b style="color:#059669">${esc(sbInc.resolved)}</b> · 需升级或返工 <b style="color:#e11d48">${esc(sbInc.escalated)}</b> · 工单通过率 <b>${esc(Math.round((sbInc.task_pass_rate||0)*100))}%</b></div>`:'';
+  const _vpill=v=>v==='胜任'?'p-adv':(v==='基本胜任'?'p-hold':'p-rev');
+  const sbTasks=(rep.sandbox&&rep.sandbox.tasks||[]);
+  const sbTasksHtml=sbTasks.length?`<details class="dim-ev" style="margin-top:6px" open><summary class="evtoggle">🗂️ 工单执行 & 遇到的现实业务问题(${sbTasks.length} 个工单,点击展开 / 收起)</summary>
+    <div style="margin-top:4px">${sbTasks.map(t=>`<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fbfcfe">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><b>🗂️ ${esc(t.title)}</b><span class="pill ${_vpill(t.verdict)}">${esc(t.verdict)} · ${esc(Math.round((t.task_score||0)*100))}</span></div>
+      ${(t.events||[]).map(e=>`<div class="ev">⚠️ ${esc(e.problem)}<br><span class="muted">→ ${esc(e.handling)} · <b>${esc(e.outcome)}</b>(${esc(e.competency)}≈${esc(e.score)})</span></div>`).join('')}
+    </div>`).join('')}</div></details>`:'';
+  const sb=rep.sandbox?`<div class="panel"><h3>🧪 数字分身适配度 <span class="pill">${esc(sbInfo[0])}</span></h3><div class="sub">${esc(sbInfo[1])}</div>${sbWhy}
+    <div>综合 overall=<b>${esc(rep.sandbox.overall)}</b>/100 · ${Object.entries(rep.sandbox.metrics||{}).map(([k,v])=>esc(k)+'='+esc(v)).join(' · ')}</div>
+    ${runHtml}
+    ${sbCases.length?`<div class="sub" style="margin-top:6px">逐条比对:</div>${sbCases.map(e=>`<div class="ev">${esc(e.detail)}</div>`).join('')}`:''}
+    ${incHtml}${sbTasksHtml}
+    ${(rep.sandbox.notes||[]).map(n=>`<div class="sub" style="margin-top:4px">${esc(n)}</div>`).join('')}
+    <div class="sub" style="margin-top:6px">面试↔沙盒一致性:gap=${esc((rep.sandbox.consistency_with_interview||{}).gap)} ${(rep.sandbox.consistency_with_interview||{}).flag?'⚠ 差距大':'✓ 一致'}</div>${tlHtml}</div>`:'';
+  const cal=rep.calibration?`<span class="muted"> · 数据驱动通过线 ${esc(rep.calibration.pass_threshold)}(历史n=${esc(rep.calibration.n)},工具核验${rep.calibration.verified?'一致✓':'回退'})</span>`:'';
+  const tf=rep.team_fit?`<div class="panel"><h3>🤝 团队适配(工作方式 × 特质交叉印证)</h3>
+    <div class="sub">岗位期望:${(rep.team_fit.expectations||[]).map(esc).join('、')||'JD 未明确工作方式'}</div>
+    <div>适配分 <b>${esc(rep.team_fit.score)}</b>/100 ${rep.team_fit.flag?'<span class="pill p-rev">偏低·建议复核</span>':'<span class="pill p-adv">良好</span>'}</div>
+    <div class="ev">${esc(rep.team_fit.rationale)}</div></div>`:'';
+  // 跨岗位流转测试已迁移到看板「不通过」列(仅未通过者才需要重新找更适配的岗位)
+  const refer='';
+  const sp='';   // 「分析规格(intake)」面板已移除:对招聘方意义不大,且属内部中间产物
+  // Agent 决策轨迹 + 本次 LLM 用量 + 降级标注(7.6 状态可见 / 7.5 成本可观测 / 7.4 证据质量)
+  const usage=rep.llm_usage||{};
+  const costLine=(usage.calls!==undefined&&usage.calls!==null)?`<div class="sub" style="margin-top:6px">💰 本次评估 LLM 用量:调用 <b>${esc(usage.calls||0)}</b> 次 · tokens <b>${esc(usage.total_tokens||0)}</b> · 累计延迟 ${esc(usage.latency_sec||0)}s · 均延迟 ${esc(usage.avg_latency_sec||0)}s${usage.errors?(' · 错误 '+esc(usage.errors)):''}</div>
+    <div class="muted" style="font-size:12.5px;margin-top:2px" title="成本分层:探索性子任务(解析/出题)走轻量 policy 端点,只有打分与证据核验才调用更强的 judge 端点,避免用贵模型堆分。">🪙 成本分层:探索性步骤走轻量端点,仅打分/核验走强模型端点(降本而非堆贵模型)</div>`:'';
+  const modeBadge=rep.scoring_mode==='llm'?'<span class="pill p-adv">LLM 评分</span>':'<span class="pill p-hold">启发式评分</span>';
+  const degradeBadge=rep.degraded?'<span class="pill p-rev">⚠ 降级回退</span>':'';
+  const STICON={done:'✓',skipped:'—',failed:'✗',pending:'·',retried:'↻'};
+  const STC={done:'var(--ok)',skipped:'var(--mut)',failed:'var(--rev)',retried:'#c2410c'};
+  const steps=(rep.agent_steps||[]).map(s=>`<div class="t"><span class="k" style="color:${STC[s.status]||'var(--mut)'}">${STICON[s.status]||'·'} ${esc(s.action)}</span>${esc(s.goal)} — <span class="muted">${esc(s.rationale)}</span></div>`).join('');
+  const KIND={perceive:'👁 感知',plan:'🗺 规划',decision:'⚖ 决策',verify:'🔎 核验',correct:'🔧 自纠',tool_call:'🛠 工具',llm_call:'🤖 调用',note:'📝 备注'};
+  const traceItems=(rep.agent_trace||[]).map(t=>`<div class="t"><span class="k">${esc(KIND[t.kind]||t.kind)} · ${esc(t.stage)}</span>${esc(t.summary)}</div>`).join('');
+  const agentPanel=(rep.agent_steps&&rep.agent_steps.length)?`<div class="panel"><h3>🧠 Agent 决策轨迹 ${modeBadge} ${degradeBadge}</h3>
+    <div class="sub">感知 → 规划 → 行动 → 验证 → 自纠 全过程可观测</div>${costLine}
+    ${(rep.degraded&&(rep.degraded_reasons||[]).length)?`<div class="finding f-warn" style="margin-top:6px">部分环节发生降级回退(结果可能保守):${(rep.degraded_reasons||[]).map(esc).join(' / ')}</div>`:''}
+    <div style="margin-top:8px" class="muted">动态计划(含"为何纳入/跳过")</div><div class="trace">${steps||'<span class="muted">—</span>'}</div>
+    <details style="margin-top:8px"><summary style="cursor:pointer;color:var(--mut)">展开完整决策轨迹(${(rep.agent_trace||[]).length} 步)</summary>
+      <div class="trace" style="margin-top:6px">${traceItems||'<span class="muted">—</span>'}</div></details></div>`:'';
+  const spk={interviewer:['itv','🤖','AI 面试官'],ai_colleague:['aic','👥','AI 同事'],candidate:['cand','🧑','候选人']};
+  const tr2=(rep.transcript||[]);
+  const ENGZH={high:'参与度高',normal:'参与度正常',mid:'参与度中',low:'参与度低',med:'参与度中'};
+  const qaHtml=tr2.length?`<div class="panel" id="qa-panel"><h3>🗣️ 面试问答回放 <span class="pill p-hold">${tr2.length} 轮</span></h3>
+    <div class="sub">候选人与 AI 面试官的完整对话时间线(评分证据即引自这里的轮次,点上方证据可跳转高亮)</div>
+    <div class="qa">${tr2.map(t=>{const m=spk[t.speaker]||['itv','•',t.speaker];
+      const dim=t.probe_dimension?`<span class="tag pill p-hold">${esc(t.probe_dimension)}</span>`:'';
+      const eng=t.engagement?`<span class="tag" style="color:${t.engagement==='low'?'#c2410c':'var(--mut)'}">${esc(ENGZH[t.engagement]||t.engagement)}</span>`:'';
+      const _MV={scaffold:'追问',redirect:'重述',clarify:'澄清'};
+      const mv=t.move&&t.move!=='advance'?`<span class="tag">${_MV[t.move]||esc(t.move)}</span>`:'';
+      return `<div class="row ${m[0]}" id="qa-turn-${esc(t.index)}"><div class="av ${m[0]}">${m[1]}</div>
+        <div class="col-body"><div class="meta">${esc(m[2])}${t.speaker!=='candidate'?dim:''}${eng}${mv}</div>
+        <div class="bub">${fmtBub(t.text)}</div></div></div>`;}).join('')}</div></div>`:'';
+  const trace=(ap.history||[]).map(h=>`<div class="t"><span class="k">${esc(h.action)}</span>${esc(STLABEL[h.from_stage]||h.from_stage||'')} → ${esc(STLABEL[h.to_stage]||h.to_stage||h.from_stage||'')} ${esc(h.note||'')}</div>`).join('');
+  // 人工复试:AI 评估已完成 → 人借助 AI 报告(小结 + 建议追问)进一步面试,人做最终判断(不被替代)
+  const _hi=ap.human_interview, _aid=d.hi_aid;
+  const hiForm=(ap.stage==='human_interview')?`<div class="panel" id="hi-panel" style="border:2px solid var(--brand)">
+    <h3>🧑‍⚖️ 人工复试 <span class="pill p-hold">AI 辅助 · 人做最终判断</span></h3>
+    <div class="sub">AI 已完成评估,但不替代人。请结合下方 AI 线索对候选人做进一步复试,再决定是否进入录用决策。</div>
+    ${_aid?`<div class="sub" style="margin-top:8px"><b>AI 小结</b>:${esc(_aid.summary||'')}</div>
+      ${(_aid.suggestions||[]).length?`<div class="sub" style="margin-top:6px"><b>🎯 AI 建议的复试追问 / 重点核实</b></div>
+      <ul style="margin:4px 0 0;padding-left:20px">${(_aid.suggestions||[]).map(s=>`<li style="margin:3px 0">${esc(s)}</li>`).join('')}</ul>`:''}`:''}
+    ${canHI()?`<div style="margin-top:10px">
+      <div class="sub">复试评分(1-5,可选):
+        <select class="btn" id="hi-rating"><option value="">未评分</option><option value="5">5 · 强烈推荐</option><option value="4">4 · 推荐</option><option value="3">3 · 一般</option><option value="2">2 · 存疑</option><option value="1">1 · 不推荐</option></select></div>
+      <textarea class="inp" id="hi-notes" style="width:100%;margin-top:8px;min-height:70px" placeholder="记录人工复试意见:核实结论、补充观察、是否推进决策…"></textarea>
+      <div class="actbar" style="margin-top:8px"><button class="btn primary" onclick="submitHumanInterview('${id}')">✔ 提交复试意见 → 转决策</button></div>
+    </div>`:'<div class="muted" style="margin-top:8px">(由招聘方 / 面试官记录复试意见)</div>'}
+  </div>`:'';
+  const hiDone=(_hi&&ap.stage!=='human_interview')?`<div class="panel"><h3>🧑‍⚖️ 人工复试记录</h3>
+    <div class="sub">复试人 ${esc(_hi.by||'')}${_hi.rating?(' · 复试评分 '+esc(_hi.rating)+'/5'):''}${_hi.ts?(' · '+esc(String(_hi.ts).replace('T',' '))):''}</div>
+    <div class="ev" style="margin-top:6px">${esc(_hi.notes||'(未填写文字意见)')}</div></div>`:'';
+  // 面试印象分 ↔ 数字分身沙盒实操分 的交叉校验(项目亮点),以及"需复核"原因聚合 —— 在决策入口凸显
+  const _sbo=(rep.sandbox&&rep.sandbox.overall!=null)?rep.sandbox.overall:null;
+  const _con=(rep.sandbox&&rep.sandbox.consistency_with_interview)||{};
+  const _gap=_con.gap, _flag=!!_con.flag;
+  const _divergHtml=(_sbo!=null)?` · <span class="pill ${_flag?'p-rev':'p-adv'}" title="AI 面试印象分 vs 数字分身真实实操分的交叉校验">面试 ${esc(rep.total_score)} ↔ 沙盒 ${esc(_sbo)}${_gap!=null?(' · 差距 '+esc(_gap)):''}${_flag?' ⚠':''}</span>`:'';
+  const _reasons=[];
+  (rep.findings||[]).forEach(f=>{if(f.severity==='critical'||f.severity==='warning')_reasons.push(esc(f.message));});
+  if(_flag&&_sbo!=null)_reasons.push('数字分身沙盒实操分('+esc(_sbo)+')与面试印象分('+esc(rep.total_score)+')差距过大('+esc(_gap)+'),建议当面复核其真实能力与边界。');
+  if(rep.degraded&&(rep.degraded_reasons||[]).length)_reasons.push('评估部分环节降级回退:'+(rep.degraded_reasons||[]).map(esc).join(' / '));
+  const _reviewBanner=(rep.needs_human_review&&_reasons.length)?`<div class="finding f-warn" style="margin-top:10px"><b>⚠ 需人工复核 · 原因</b><ul style="margin:6px 0 0;padding-left:20px">${_reasons.slice(0,5).map(r=>`<li style="margin:2px 0">${r}</li>`).join('')}</ul></div>`:'';
+  host.innerHTML=`
+    <div class="panel">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="ring" style="--p:${rep.total_score};width:58px;height:58px;flex:0 0 58px;font-size:14px"><i style="width:44px;height:44px">${rep.total_score}</i></div>
+        <div style="flex:1">
+          <h3 style="font-size:18px">${esc(rep.candidate_name)} · ${esc(rep.role)}</h3>
+          <div class="sub" style="margin:2px 0 0"><span class="pill ${cls}">${txt}</span> 加权总分 <b>${esc(rep.total_score)}/100</b> · 置信 ${esc(rep.confidence)} · ${rep.needs_human_review?'<b style="color:var(--rev)">需人工复核</b>':'<span style="color:var(--ok)">无需复核</span>'}${_divergHtml}${cal}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${((rep.findings||[]).some(f=>f.type==='assess_error')&&can('assess')&&ap.status!=='done')?`<button class="btn primary" onclick="runAssess('${id}')" title="上次自动评估中断,复用已保存的面试转写重新评估">♻ 重跑评估</button>`:''}
+          <button class="btn" onclick="genDraft()" title="依据评估结果起草面试评语与 Offer/婉拒邮件(可编辑)">✍ 生成评语 / 邮件草稿</button>
+          <button class="btn" onclick="printReport()" title="打印或导出为 PDF">🖨 导出报告</button>
+      </div>
+      </div>
+      ${_reviewBanner}${structCard}
+      <details style="margin-top:10px"><summary style="cursor:pointer;color:var(--mut);font-size:14px">展开完整评估叙述</summary>
+        <div style="margin-top:8px;white-space:pre-wrap;line-height:1.65">${esc(rep.narrative||'')}</div></details>
+      ${ap.pending_decision?`<div class="finding f-warn" style="margin-top:10px">📝 HR 已提议「${ap.pending_decision==='offer'?'通过':'拒绝'}」,等待用人部门<b>会签终签</b>。</div>`:''}
+      ${(ap.stage==='decision'&&can('decide'))?`<div class="actbar">
+        <button class="btn primary" onclick="decide('offer')">✅ ${((ME.role!=='hr')||ap.pending_decision)?'通过(终签 Offer)':'提交通过意见(待会签)'}</button>
+        <button class="btn danger" onclick="decide('reject')">✕ ${((ME.role!=='hr')||ap.pending_decision)?'拒绝(终签)':'提交拒绝意见(待会签)'}</button>
+        <button class="btn" onclick="decide('hold')">⏸ 暂缓 / 再观察</button>
+        ${can('route')?`<select class="btn" id="rt">${ROUTE_USERS.filter(u=>u.user_id!==ap.owner&&u.role!=='admin').map(u=>`<option value="${esc(u.user_id)}">转交给 ${esc(u.name)}(${esc(ROLELABEL[u.role]||u.role)})</option>`).join('')}</select> <button class="btn" onclick="routeTo()">↪ 转交</button>`:''}
+      </div>`:(ap.status==='done'?'<div class="muted" style="margin-top:12px">本候选人流程已结束。</div>':'<div class="muted" style="margin-top:12px">(决策由 HR / 用人部门在「决策」阶段会签)</div>')}
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <textarea class="inp" id="cmt" style="flex:1;min-height:40px;resize:vertical" placeholder="写评论 / 复核意见…(Ctrl/⌘+Enter 提交)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey))addComment()"></textarea>
+        <button class="btn" onclick="addComment()">提交</button>
+      </div>
+      <div id="cmts" class="sub" style="margin-top:8px">${(ap.comments||[]).map(c=>'<div>💬 <b>'+esc(c.author)+'</b>:'+esc(c.text)+'</div>').join('')}</div>
+    </div>
+    ${hiForm}${hiDone}
+    <div class="grid2">
+      <div class="panel"><h3>📋 维度得分(含转写证据)</h3>${dims}</div>
+      <div class="panel"><h3>🔎 核验发现(验证·自纠)</h3>${finds}</div>
+    </div>
+    ${sb}
+    ${sp}${agentPanel}
+    <div class="panel"><h3>💬 追问评估 <span class="sub" style="font-weight:400">基于报告与转写作答,引用轮次可回放</span></h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+        <input class="inp" id="askq" style="flex:1;min-width:220px" placeholder="例如:为什么沟通协作分偏低?哪条证据支撑技术能力?" onkeydown="if(event.key==='Enter')askReport()"/>
+        <button class="btn primary" onclick="askReport()">追问</button>
+      </div>
+      <div id="askout" class="sub" style="margin-top:10px"></div></div>
+    ${qaHtml}${tf}${refer}${resumeHtml}
+    <div class="panel"><h3>🧭 简历流转轨迹</h3><div class="trace">${trace}</div></div>`;
+}
+function genDraft(){
+  const r=CUR_REP; if(!r){toast('报告尚未生成,无法起草');return;}
+  const pass=(String(r.recommendation||'').toLowerCase().match(/advance|offer|strong|hire/))||(r.total_score>=70);
+  const dims=(r.dimension_scores||[]).map(d=>{const q=(d.evidence&&d.evidence[0]&&(d.evidence[0].quote||d.evidence[0].text))||d.rationale||'';return `· ${d.dimension}:${d.score}/${d.max_score||5} — ${q}`;}).join('\n');
+  const comment=`【面试评语 · ${r.candidate_name} · ${r.role}】\n综合结论:加权总分 ${r.total_score}/100,推荐「${rec(r.recommendation)[0]}」,置信 ${r.confidence}${r.needs_human_review?'(建议人工复核)':''}。\n\n各维度表现:\n${dims}\n\n综合评述:${r.narrative||'—'}\n\n(本评语由平台依据评估证据自动起草,供面试官参考、可编辑。)`;
+  const email=pass
+    ?`主题:关于「${r.role}」岗位的面试结果通知\n\n${r.candidate_name} 你好:\n\n感谢你参加「${r.role}」岗位的面试。经综合评估,我们很高兴通知你已通过本轮面试,HR 将尽快与你联系入职与薪酬细节。\n\n期待与你共事!\n\n招聘团队 敬上`
+    :`主题:关于「${r.role}」岗位的面试结果通知\n\n${r.candidate_name} 你好:\n\n感谢你参加「${r.role}」岗位的面试与投入的时间。经过慎重评估,本次匹配度暂未完全达到岗位要求,很遗憾未能进入下一环节。\n\n你的经历给我们留下了印象,欢迎关注后续更合适的机会。祝求职顺利!\n\n招聘团队 敬上`;
+  showDraftModal(comment,email);
+}
+function showDraftModal(comment,email){
+  const old=document.getElementById('draftMask'); if(old)old.remove();
+  const box=(title,val)=>`<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>${title}</b><button class="btn" onclick="copyText(this)">📋 复制</button></div><textarea class="inp" style="width:100%;min-height:150px;font:13px/1.6 inherit;resize:vertical">${esc(val)}</textarea></div>`;
+  const m=document.createElement('div'); m.id='draftMask';
+  m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+  m.onclick=e=>{if(e.target===m)m.remove();};
+  m.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:680px;width:100%;max-height:88vh;overflow:auto;padding:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">✍ 评语 / 邮件草稿 <span class="muted" style="font-size:13px;font-weight:400">· 依据评估结果生成,可直接编辑复制</span></h3>
+      <button class="btn" onclick="document.getElementById('draftMask').remove()">✕ 关闭</button></div>
+    ${box('面试评语(内部)',comment)}
+    ${box('候选人通知邮件',email)}</div>`;
+  document.body.appendChild(m);
+}
+function copyText(btn){const ta=btn.parentElement.parentElement.querySelector('textarea');ta.select();
+  try{navigator.clipboard.writeText(ta.value);}catch(e){document.execCommand('copy');}
+  const t=btn.textContent;btn.textContent='✓ 已复制';setTimeout(()=>btn.textContent=t,1400);}
+const _RA_SPK={interviewer:['itv','🤖','AI 面试官'],ai_colleague:['aic','👥','AI 同事 Allen'],candidate:['cand','🧑','候选人(演示)']};
+const _raSleep=ms=>new Promise(r=>setTimeout(r,ms));
+function _raRow(box,t){
+  const m=_RA_SPK[t.speaker]||['itv','•',t.speaker];
+  box.insertAdjacentHTML('beforeend',`<div class="row ${m[0]}"><div class="av ${m[0]}">${m[1]}</div>
+    <div class="col-body"><div class="meta">${esc(m[2])}</div><div class="bub">${fmtBub(t.text)}</div></div></div>`);
+  box.scrollTop=box.scrollHeight;
+}
+function _raTyping(box,cls){
+  if(document.getElementById('ra-typing'))return;
+  box.insertAdjacentHTML('beforeend',`<div class="row ${cls}" id="ra-typing"><div class="av ${cls}">${cls==='aic'?'👥':'🤖'}</div><div class="col-body"><div class="bub"><span class="tdot"></span><span class="tdot"></span><span class="tdot"></span></div></div></div>`);
+  box.scrollTop=box.scrollHeight;
+}
+function _raRmTyping(){const t=document.getElementById('ra-typing');if(t)t.remove();}
+async function runAssess(id){
+  CUR=id; nav('detail');
+  const host=document.getElementById('v-detail');
+  host.innerHTML=`
+   <div class="panel"><h3>🤖 AI 评估 · 与候选人的 AI 面试</h3>
+     <div class="sub" id="ra-status">正在接入候选人对话…(演示中候选人一侧同样由 AI 扮演)</div>
+     <div class="qa" id="ra-chat" style="margin-top:12px;max-height:none"><div class="ra-connbox"><span class="spin"></span> 正在载入 AI 面试过程…</div></div>
+   </div>
+   <div id="ra-analysis"></div>
+   <div id="ra-final"></div>`;
+  let rep=null;
+  // 优先「回放已算好的结果」:更稳、可重复、不占用实时大模型。已有报告 → 直接带节奏回放,不跑实时评估。
+  try{ const d0=await jget('/api/app/'+id); rep=d0&&d0.report; }catch(e){}
+  if(!rep){
+    // 没有预先算好的结果时才回退到实时评估(兜底)
+    try{
+      const r=await jpost('/api/assess/'+id,{});
+      if(r && r.ok===false){document.getElementById('ra-chat').innerHTML=`<div class="finding f-crit">评估未完成:${esc(r.error||'未知错误')}<br><span class="muted">可稍后重试。已保存的面试转写不会丢失。</span></div>`;return;}
+      const d=await jget('/api/app/'+id); rep=d.report;
+    }catch(e){document.getElementById('ra-chat').innerHTML=`<div class="finding f-crit">评估请求失败(${esc(e&&e.message||'网络错误')}),请检查网络后重试。</div>`;return;}
+  }
+  if(!rep){openDetail(id);return;}
+  await _raReplay(rep);
+  await _raRevealAnalysis(rep,id);
+}
+async function _raReplay(rep){
+  const box=document.getElementById('ra-chat'); if(!box)return;
+  box.innerHTML='';
+  document.getElementById('ra-status').innerHTML='🔴 AI 面试进行中 · AI 面试官正在与候选人多轮对话';
+  const tr=(rep.transcript||[]);
+  if(!tr.length){box.innerHTML='<div class="muted" style="padding:10px">(本次评估未产生对话记录)</div>';return;}
+  for(let i=0;i<tr.length;i++){
+    const t=tr[i], cls=(_RA_SPK[t.speaker]||['itv'])[0];
+    if(t.speaker!=='candidate'){_raTyping(box,cls);await _raSleep(1100);_raRmTyping();}
+    _raRow(box,t);
+    await _raSleep(t.speaker==='candidate'?1500:800);   // 每轮之间 ~2s,模拟真实聊天节奏
+  }
+  document.getElementById('ra-status').innerHTML='✅ AI 面试完成 · 下面是智能体逐步产出评估的过程';
+}
+// 逐步揭示分析阶段:每完成一项，上一项自动收起(可再展开)
+function _raPushStep(host,title,inner){
+  host.querySelectorAll('details.ra-step').forEach(c=>{c.open=false;const n=c.querySelector('.ras-n');if(n)n.classList.add('ras-done');});
+  const idx=host.querySelectorAll('details.ra-step').length+1;
+  host.insertAdjacentHTML('beforeend',`<details class="ra-step" open><summary><span class="ras-n">${idx}</span>${title}</summary><div class="ras-body">${inner}</div></details>`);
+  const el=host.lastElementChild; el.scrollIntoView({behavior:'smooth',block:'nearest'}); return el;
+}
+async function _raRevealAnalysis(rep,id){
+  const host=document.getElementById('ra-analysis'); if(!host)return;
+  host.innerHTML='<div class="panel" style="margin-top:14px"><h3>🧠 智能体评估过程(逐步展开)</h3><div class="sub">感知 → 打分 → 核验自纠 → 报告 → 数字分身沙盒,每一步的行为轨迹都可展开查看</div><div id="ra-steps2" style="margin-top:8px"></div></div>';
+  const box=document.getElementById('ra-steps2');
+  const dims=(rep.dimension_scores||[]);
+  const core=dims.filter(d=>d.group!=='custom'), cust=dims.filter(d=>d.group==='custom');
+  // ① 五维评分 + 证据抽取
+  await _raSleep(500);
+  const coreRows=core.map(d=>{const ev=(d.evidence||[])[0];
+    return `<div class="t"><span class="k">${esc(d.dimension)} ${esc(d.score)}/${esc(d.max_score||5)}</span>${ev?('引用轮次'+esc(ev.turn_index)+':「'+esc((ev.quote||'').slice(0,40))+'」'+(ev.grounded?' ✓接地':' ✗待核')):'<span class="muted">按整体作答与画像评分</span>'}</div>`;}).join('');
+  _raPushStep(box,'五维评分 + 证据抽取',
+    `<div class="sub">对每个核心维度,智能体在转写中检索相关作答,由 LLM 依据证据打分,并校验每条证据是否"接地"到候选人原话。</div>${coreRows||'<span class="muted">—</span>'}`);
+  // ②(可选)岗位特定维度 Rubric
+  if(cust.length){await _raSleep(1400);
+    const cr=cust.map(d=>`<div class="t"><span class="k">${esc(d.dimension)} ${esc(d.score)}/${esc(d.max_score||5)}</span>${esc((d.rationale||'').slice(0,90))}</div>`).join('');
+    _raPushStep(box,'岗位特定维度(Rubric)评分',`<div class="sub">依据发布岗位时设定的专属维度说明,结合简历与面试记录单独打分。</div>${cr}`);
+  }
+  // ③ 核验与自纠
+  await _raSleep(1400);
+  const finds=(rep.findings||[]);
+  const findHtml=finds.length?finds.map(f=>`<div class="t"><span class="k">${esc(f.type)}</span>${esc(f.message)}</div>`).join(''):'<span class="muted">未发现夸大/造假/矛盾等风险信号</span>';
+  const deg=(rep.degraded&&(rep.degraded_reasons||[]).length)?`<div class="sub" style="margin-top:6px">降级回退:${(rep.degraded_reasons||[]).map(esc).join(' / ')}</div>`:'';
+  _raPushStep(box,'核验与自纠',`<div class="sub">对夸大经历、脚本式作答做交叉核验;证据不接地或出现矛盾则回退重评,高风险自动标记转人工。</div>${findHtml}${deg}`);
+  // ④ 生成评估报告
+  await _raSleep(1400);
+  const [rt,rc]=rec(rep.recommendation);
+  _raPushStep(box,'生成评估报告',
+    `<div>综合建议:<span class="pill ${rc}">${rt}</span> · 加权总分 <b>${esc(rep.total_score)}/100</b></div>
+     ${rep.narrative?`<div class="ev" style="margin-top:8px">${esc(rep.narrative)}</div>`:''}`);
+  // ⑤ 数字分身沙盒
+  if(rep.sandbox){await _raSleep(1400);
+    const sb=rep.sandbox, rr=sb.run||{}, steps=(rr.steps||[]);
+    const tasks=(sb.tasks||[]);
+    const taskLine=tasks.length?`<div class="sub" style="margin-top:4px">本次跑了 <b>${tasks.length}</b> 个真实业务工单:${tasks.map(t=>esc(t.title)).join(' · ')}</div>`:'';
+    const runLine=steps.length?`<div class="sub" style="margin-top:6px">分身在沙盒内的运行流程(${esc(rr.engine||'')}${rr.retries?(' · 自纠 '+esc(rr.retries)+' 次'):''}):</div>
+      ${steps.map(s=>`<div class="t"><span class="k">步骤${esc(s.step)} · ${esc(s.action)}</span>${esc(s.observation||'')}</div>`).join('')}`:'';
+    _raPushStep(box,'数字分身沙盒(真实业务实操)',
+      `<div class="sub">把候选人的能力画像克隆成数字分身,在系统内真实地把该岗位业务做一遍,用客观结果衡量到岗胜任度。</div>
+       <div style="margin-top:6px">综合 overall=<b>${esc(sb.overall)}</b>/100</div>${taskLine}${runLine}`);
+  }
+  // 收尾:进入完整报告
+  await _raSleep(900);
+  host.querySelectorAll('details.ra-step .ras-n').forEach(n=>n.classList.add('ras-done'));
+  const fin=document.getElementById('ra-final');
+  if(fin)fin.innerHTML=`<div class="panel" style="margin-top:14px;text-align:center"><div class="sub">本次 AI 评估已完成,可查看完整评估报告并据此安排人工复试。</div>
+    <div style="margin-top:10px"><button class="btn primary" onclick="openDetail('${id}')">📄 查看完整评估报告</button></div></div>`;
+}
+async function loadRefer(id){
+  const box=document.getElementById('refer-box'); box.innerHTML='<span class="muted">计算中…</span>';
+  try{const r=await jget('/api/refer/'+id);
+    const rk=(r.ranking||[]);
+    if(!rk.length){box.innerHTML='<span class="muted">暂无其他在招岗位可比。</span>';return;}
+    box.innerHTML=rk.map(x=>`<div class="ccard" style="cursor:default">
+      <div class="nm"><span>${esc(x.title)}（${esc(x.department)}）</span><span class="pill ${x.fit>=0.5?'p-adv':x.fit>=0.3?'p-hold':'p-rej'}">适配 ${esc(x.fit)}</span></div>
+      <div style="margin-top:7px"><button class="btn" style="padding:4px 9px;font-size:13px" onclick="doRefer('${id}','${esc(x.req_id)}')">↪ 转投该岗位</button></div></div>`).join('');
+  }catch(e){box.innerHTML='<span class="muted">加载失败</span>';}
+}
+async function doRefer(id,toReq){
+  const r=await jpost('/api/refer/'+id,{to_req:toReq});
+  if(r.ok){closeOvl();toast('已转投到「'+(r.to_title||toReq)+'」,当前阶段:'+(STLABEL[r.stage]||r.stage));loadBoard();}
+  else toast(r.error||'转投失败');
+}
+/* ===== 通用弹窗 + 不通过原因(AI / 人工) + 跨岗位流转 ===== */
+function openOvl(html){document.getElementById('ovl-box').innerHTML=html;document.getElementById('ovl').classList.add('on');}
+function closeOvl(){document.getElementById('ovl').classList.remove('on');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOvl();});
+async function openAiReason(id){
+  openOvl('<div class="empty">加载中…</div>');
+  const d=await jget('/api/app/'+id); const rep=d.report, ap=d.application, m=(ap&&ap.match)||null;
+  const name=esc((ap&&ap.candidate_name)||'候选人');
+  let body;
+  if(rep){
+    const [rt,rc]=rec(rep.recommendation);
+    const weak=(rep.dimension_scores||[]).slice().sort((x,y)=>(x.score/(x.max_score||100))-(y.score/(y.max_score||100))).slice(0,3)
+      .map(s=>`<li>${esc(s.dimension)} ${esc(s.score)}/${esc(s.max_score||100)}</li>`).join('');
+    const finds=(rep.findings||[]).filter(f=>f.severity==='critical'||f.severity==='warning').map(f=>`<li>${esc(f.message)}</li>`).join('');
+    body=`<div>AI 综合建议:<span class="pill ${rc}">${rt}</span> · 加权总分 <b>${esc(rep.total_score)}/100</b></div>
+      ${rep.narrative?`<div class="ev" style="margin-top:8px">${esc(rep.narrative)}</div>`:''}
+      ${weak?`<div class="sub" style="margin-top:8px">相对薄弱维度</div><ul style="margin:4px 0;padding-left:20px">${weak}</ul>`:''}
+      ${finds?`<div class="sub">核验发现</div><ul style="margin:4px 0;padding-left:20px">${finds}</ul>`:''}`;
+  }else if(m){
+    const vlabel=v=>v==='missing'?'未体现':(v==='partial'?'部分符合':v);
+    const miss=(m.items||[]).filter(x=>x.verdict!=='matched').map(x=>`<li>${esc(x.requirement)} — <span class="muted">${esc(vlabel(x.verdict))}</span></li>`).join('');
+    body=`<div>未进入 AI 深度评估,在 <b>初筛门控</b> 阶段即淘汰。</div>
+      <div class="sub" style="margin-top:8px">系统对简历与岗位要求做<b>语义比对</b>,核心硬性要求覆盖不足(命中 ${esc(m.matched)}/${esc(m.total)}),判定与岗位匹配度偏低。</div>
+      ${miss?`<div class="sub" style="margin-top:6px">未体现 / 不足的要求</div><ul style="margin:4px 0;padding-left:20px">${miss}</ul>`:''}`;
+  }else body='<div class="muted">暂无 AI 评价数据。</div>';
+  openOvl(`<button class="ovl-x" onclick="closeOvl()">×</button><h3>🤖 AI 评价 · ${name}</h3><div class="sub">不通过的 AI 侧原因</div><div class="rj-sec">${body}</div>`);
+}
+async function openHumanReason(id){
+  openOvl('<div class="empty">加载中…</div>');
+  const d=await jget('/api/app/'+id); const ap=d.application; const hi=ap&&ap.human_interview;
+  const name=esc((ap&&ap.candidate_name)||'候选人');
+  const body=hi?`<div>复试结论:<b>${esc(hi.rating||'—')}</b> · 复试人 ${esc(hi.by||'—')}${hi.ts?(' · '+esc(String(hi.ts).replace('T',' ').slice(0,16))):''}</div>
+      <div class="ev" style="margin-top:8px">${esc(hi.notes||'(无文字记录)')}</div>`
+    :`<div class="muted">该候选人未进入人工复试阶段,无人工评价。</div>`;
+  openOvl(`<button class="ovl-x" onclick="closeOvl()">×</button><h3>🧑 人工评价 · ${name}</h3><div class="sub">不通过的人工侧原因</div><div class="rj-sec ${hi?'':'dis'}">${body}</div>`);
+}
+async function openRotation(id){
+  openOvl(`<button class="ovl-x" onclick="closeOvl()">×</button><h3>🔀 跨岗位流转测试</h3><div class="sub">在本岗不通过,不代表不适合其它岗位——用同一份数字画像评估 TA 对其它在招岗位的适配度,匹配高的可一键转投重新评估。</div><div id="rot-box" style="margin-top:10px"><span class="muted">计算中…</span></div>`);
+  try{const r=await jget('/api/refer/'+id); const rk=(r.ranking||[]);
+    const box=document.getElementById('rot-box'); if(!box)return;
+    if(!rk.length){box.innerHTML='<span class="muted">暂无其它在招岗位可比。</span>';return;}
+    box.innerHTML=rk.map(x=>`<div class="ccard" style="cursor:default">
+      <div class="nm"><span>${esc(x.title)}（${esc(x.department)}）</span><span class="pill ${x.fit>=0.5?'p-adv':x.fit>=0.3?'p-hold':'p-rej'}">适配 ${esc(x.fit)}</span></div>
+      <div style="margin-top:7px"><button class="btn" style="padding:4px 9px;font-size:13px" onclick="doRefer('${id}','${esc(x.req_id)}')">↪ 转投并重新评估</button></div></div>`).join('');
+  }catch(e){const box=document.getElementById('rot-box'); if(box)box.innerHTML='<span class="muted">加载失败</span>';}
+}
+function printReport(){
+  const rep=CUR_REP, ap=CUR_AP;
+  if(!rep){toast('报告尚未生成,无法导出');return;}
+  const [rt]=rec(rep.recommendation);
+  const dimRows=(rep.dimension_scores||[]).map(s=>`<tr><td>${esc(s.dimension)}</td><td>${esc(s.score)}/${esc(s.max_score)}</td><td>${esc(s.confidence)}</td>
+    <td>${(s.evidence||[]).map(e=>`轮次${esc(e.turn_index)}:「${esc(e.quote)}」`).join('<br>')||'—'}</td></tr>`).join('');
+  const findRows=(rep.findings||[]).map(f=>`<li>[${esc(f.type)}·${esc(f.severity)}] ${esc(f.message)}</li>`).join('')||'<li>无异常</li>';
+  const _sbx=rep.sandbox||null;
+  const _rr=(_sbx&&_sbx.run)||{};
+  const _rrSteps=(_rr.steps||[]).map(s=>`<li>步骤${esc(s.step)} · ${esc(s.action)}:${esc(s.observation||'')}</li>`).join('');
+  const _con2=(_sbx&&_sbx.consistency_with_interview)||{};
+  const sb=_sbx?`<h2>数字分身沙盒</h2>
+    <p>方式=${esc(_sbx.method||'')} · 综合 overall=<b>${esc(_sbx.overall)}</b>/100 · 面试↔沙盒 gap=${esc(_con2.gap)}${_con2.flag?'(差距大,需人工复核)':'(一致)'}</p>
+    ${Object.keys(_sbx.metrics||{}).length?`<p>指标:${Object.entries(_sbx.metrics).map(([k,v])=>esc(k)+'='+esc(v)).join(' · ')}</p>`:''}
+    ${_rrSteps?`<p><b>分身在沙盒内运行流程(${esc(_rr.engine||'')})</b></p><ol>${_rrSteps}</ol>${_rr.code?`<p>分身编写代码(${(_rr.code||'').length} 字符):</p><pre style="white-space:pre-wrap;background:#f1f5f9;padding:8px;border-radius:6px;font-size:13px">${esc(_rr.code)}</pre>`:''}`:''}`:'';
+  const html=`<!doctype html><html lang="zh"><head><meta charset="utf-8"><title>评估报告 · ${esc(rep.candidate_name)}</title>
+    <style>body{font:14px/1.6 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1e293b;max-width:820px;margin:32px auto;padding:0 20px}
+    h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px;border-bottom:2px solid #e2e8f0;padding-bottom:4px}
+    .head{color:#64748b;margin-bottom:16px}.pill{display:inline-block;padding:2px 10px;border-radius:12px;background:#eef2f7;font-weight:600}
+    table{width:100%;border-collapse:collapse;font-size:14px}td,th{border:1px solid #e2e8f0;padding:6px 8px;text-align:left;vertical-align:top}
+    th{background:#f8fafc}.foot{margin-top:28px;color:#94a3b8;font-size:13px;border-top:1px solid #e2e8f0;padding-top:8px}
+    @media print{body{margin:0}}</style></head><body>
+    <h1>候选人评估报告</h1>
+    <div class="head">${esc(rep.candidate_name)} · ${esc(rep.role)} &nbsp;|&nbsp; 推荐:<span class="pill">${esc(rt)}</span>
+      加权总分 <b>${esc(rep.total_score)}/100</b> · 置信 ${esc(rep.confidence)} · ${rep.needs_human_review?'需人工复核':'无需复核'}</div>
+    <h2>评估叙述</h2><p>${esc(rep.narrative||'')}</p>
+    <h2>维度得分(含转写证据)</h2>
+    <table><tr><th>维度</th><th>得分</th><th>置信</th><th>证据</th></tr>${dimRows}</table>
+    <h2>核验发现</h2><ul>${findRows}</ul>${sb}
+    <div class="foot">由 AI 面试官平台生成 · 本报告含证据可追溯链路,建议结合人工研判使用。</div>
+    <script>window.onload=function(){window.print();}<\/script></body></html>`;
+  const w=window.open('','_blank');
+  if(!w){toast('浏览器拦截了弹窗,请允许后重试');return;}
+  w.document.write(html); w.document.close();
+}
+async function decide(x){
+  if((x==='offer'||x==='reject')&&!confirm('确认提交「'+(x==='offer'?'通过':'拒绝')+'」决定?'))return;
+  const r=await jpost('/api/decide',{app_id:CUR,decision:x});
+  if(r&&r.ok===false){toast(r.error||'操作失败');return;}
+  const base=r.message||({offer:'已通过(发 Offer)',reject:'已拒绝',hold:'已暂缓 / 保留观察'}[x]||'已处理');
+  toast((x==='offer'||x==='reject')?base+' · 请通知候选人':base);openDetail(CUR);}
+async function submitHumanInterview(id){
+  const rt=document.getElementById('hi-rating'), nt=document.getElementById('hi-notes');
+  const rating=rt?rt.value:'', notes=nt?nt.value.trim():'';
+  if(!notes&&!rating&&!confirm('未填写复试意见与评分,仍要提交并转决策吗?'))return;
+  const r=await jpost('/api/human_interview',{app_id:id,rating:rating,notes:notes});
+  if(r&&r.ok===false){toast(r.error||'提交失败');return;}
+  toast('已记录人工复试意见,候选人已进入「决策」阶段');openDetail(id);}
+async function routeTo(){const sel=document.getElementById('rt');const to=sel?sel.value:'';
+  if(!to){toast('无可转交对象');return;}
+  const r=await jpost('/api/route',{app_id:CUR,to_owner:to,note:'转交复核'});
+  if(r&&r.ok===false){toast(r.error||'转交失败');return;}
+  toast('已转交(站内待办已更新;如已配置 IM 通知则同步推送)');openDetail(CUR);}
+async function addComment(){const i=document.getElementById('cmt');const t=i.value.trim();if(!t)return;await jpost('/api/comment',{app_id:CUR,text:t});i.value='';openDetail(CUR);}
+async function askReport(){
+  const i=document.getElementById('askq'),out=document.getElementById('askout');
+  const q=(i.value||'').trim(); if(!q){toast('请输入问题');return;}
+  out.innerHTML='<span class="muted">思考中…</span>';
+  try{
+    const r=await jpost('/api/ask',{app_id:CUR,question:q});
+    if(r&&r.ok){
+      const tagged=esc(r.answer).replace(/\[轮次(\d+)\]/g,'<a href="javascript:void(0)" onclick="jumpTurn($1)" style="color:var(--brand)">[轮次$1]</a>');
+      out.innerHTML=`<div class="bub" style="background:#f1f5f9;padding:10px 12px;border-radius:10px;white-space:pre-wrap">${tagged}</div>
+        <div class="muted" style="margin-top:4px;font-size:12px">${r.mode==='llm'?'由大模型基于报告与转写作答':'基于报告的确定性摘要'}</div>`;
+    }else{out.innerHTML='<span style="color:var(--rev)">'+esc((r&&r.error)||'追问失败')+'</span>';}
+  }catch(e){out.innerHTML='<span style="color:var(--rev)">追问失败</span>';}
+}
+function overrideScore(dim,maxScore,cur){
+  openOvl(`<button class="ovl-x" onclick="closeOvl()">×</button>
+    <h3>✏️ 人工纠正维度分</h3><div class="sub">维度「${esc(dim)}」· 当前 ${esc(cur)}/${esc(maxScore)} · 纠正将留痕并锁定该维度</div>
+    <div class="rj-sec">
+      <label style="font-size:13px;color:var(--mut)">纠正后得分(0 ~ ${esc(maxScore)})</label>
+      <input class="inp" id="ov-score" type="number" min="0" max="${esc(maxScore)}" step="0.5" value="${esc(cur)}" style="margin:4px 0 12px"/>
+      <label style="font-size:13px;color:var(--mut)">纠正理由(必填,审计留痕)</label>
+      <textarea class="inp" id="ov-why" style="min-height:70px;resize:vertical;margin-top:4px" placeholder="例如:候选人对分布式一致性的回答有实际项目支撑,原分偏低…"></textarea>
+      <div class="actbar" style="margin-top:12px"><button class="btn primary" onclick="submitOverride('${esc(dim)}',${Number(maxScore)})">提交纠正</button><button class="btn" onclick="closeOvl()">取消</button></div>
+    </div>`);
+  setTimeout(()=>{const el=document.getElementById('ov-why');if(el)el.focus();},50);
+}
+async function submitOverride(dim,maxScore){
+  const score=parseFloat(document.getElementById('ov-score').value);
+  const why=(document.getElementById('ov-why').value||'').trim();
+  if(isNaN(score)||score<0||score>maxScore){toast('分数需在 0~'+maxScore+' 之间');return;}
+  if(!why){toast('必须填写纠正理由');return;}
+  const r=await jpost('/api/override',{app_id:CUR,dimension:dim,score:score,rationale:why});
+  if(r&&r.ok){closeOvl();toast(`已纠正:总分→${r.total_score},推荐→${rec(r.recommendation)[0]}`);openDetail(CUR);}
+  else{toast((r&&r.error)||'纠正失败');}
+}
+
+/* ===== ① 发起招聘需求 ===== */
+function renderReq(){
+  document.getElementById('v-req').innerHTML=`
+   <div class="panel">
+    <h3>📌 发起招聘需求</h3>
+    <div class="sub">用人部门发起一个岗位需求。创建后,候选人即可通过<b>投递链接</b>申请,HR 也可代为录入。</div>
+    <div style="margin-bottom:12px"><div class="muted" style="margin-bottom:4px">岗位模板(可选)—— 选择后自动填 JD 并<b>绑定对应数字分身实操沙盒</b>(体现多岗位/泛化)</div>
+      <select class="inp" id="r-tpl" onchange="applyRoleTpl()"><option value="">自定义岗位(不套用模板)</option></select></div>
+    <div class="grid2">
+      <div><div class="muted" style="margin-bottom:4px">岗位标题 *</div>
+        <input class="inp" id="r-title" placeholder="如:数据分析师" style="margin-bottom:10px"/>
+        <div class="muted" style="margin-bottom:4px">所属部门</div>
+        <input class="inp" id="r-dep" placeholder="如:数据部" style="margin-bottom:10px"/>
+        <div class="muted" style="margin-bottom:4px">编制人数</div>
+        <input class="inp" id="r-hc" type="number" value="1" min="1"/></div>
+      <div><div class="muted" style="margin-bottom:4px">招聘目标(给 Agent 的导向)</div>
+        <input class="inp" id="r-obj" placeholder="如:公平、可解释、可验证地评估数据分析能力" style="margin-bottom:10px"/>
+        <div class="muted" style="margin-bottom:4px">岗位 JD *</div>
+        <textarea id="r-jd" style="height:150px" placeholder="粘贴 JD 原文(职责 / 任职要求 / 协作要求)" oninput="countChars('r-jd','r-jd-cc')"></textarea>
+        <div class="cc" id="r-jd-cc">0 字</div></div>
+    </div>
+    <div style="margin-top:6px;padding:14px;border:1px dashed var(--line);border-radius:10px;background:var(--bg2)">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <b style="font-size:15px">🎯 岗位特定评估维度(Rubric)</b>
+        <span class="pill p-hold" style="font-size:12px;font-weight:400">可选</span>
+      </div>
+      <div class="muted" style="margin:6px 0 10px">在<b>基础通用五维</b>(技术 / 问题解决 / 学习 / 沟通协作 / Ownership)之外,为本岗位补充 1~5 条专属维度。
+        评估时 AI 将依据<b>候选人简历 + 面试记录</b>按你写的说明(Rubric)单独打分,并与基础五维<b>分区展示</b>。可手动撰写,或让 AI 依据 JD 生成后再微调。</div>
+      <div id="dim-rows"></div>
+      <div class="actbar" style="justify-content:flex-start;margin-top:8px">
+        <button class="btn" type="button" onclick="addDimRow()">＋ 手动添加维度</button>
+        <button class="btn" type="button" id="dim-ai-btn" onclick="genDims()">✨ 让 AI 依据 JD 生成建议</button>
+      </div>
+      <div id="dim-hint" class="muted" style="margin-top:6px"></div>
+    </div>
+    <div class="actbar"><button class="btn primary" onclick="submitReq()">✅ 发起需求</button></div>
+    <div id="r-result" class="sub" style="margin-top:10px"></div>
+   </div>`;
+  loadRoleTemplates();
+}
+/* 岗位特定维度(Rubric)编辑器 */
+function dimRowHtml(name,desc){
+  return `<div class="dim-row" style="display:grid;grid-template-columns:200px 1fr 34px;gap:8px;margin-bottom:8px;align-items:start">
+    <input class="inp dim-name" placeholder="维度名(如:数据质量意识)" value="${esc(name||'')}"/>
+    <input class="inp dim-desc" placeholder="评分说明:该维度考察什么、什么样算好" value="${esc(desc||'')}"/>
+    <button class="btn danger" type="button" title="删除" onclick="this.parentElement.remove()" style="padding:0">✕</button>
+  </div>`;
+}
+function addDimRow(name,desc){
+  const box=document.getElementById('dim-rows'); if(!box)return;
+  if(box.querySelectorAll('.dim-row').length>=5){document.getElementById('dim-hint').textContent='最多 5 条岗位特定维度。';return;}
+  box.insertAdjacentHTML('beforeend',dimRowHtml(name,desc));
+}
+function collectDims(){
+  return [...document.querySelectorAll('#dim-rows .dim-row')].map(r=>({
+    name:(r.querySelector('.dim-name').value||'').trim(),
+    description:(r.querySelector('.dim-desc').value||'').trim()
+  })).filter(d=>d.name);
+}
+async function genDims(){
+  const btn=document.getElementById('dim-ai-btn'), hint=document.getElementById('dim-hint');
+  const title=val('r-title'), jd=val('r-jd'), obj=val('r-obj');
+  if(!title && !jd){hint.textContent='请先填写岗位标题或 JD,AI 才能据此生成。';return;}
+  btn.disabled=true; const old=btn.textContent; btn.textContent='AI 生成中…';
+  try{
+    const d=await jpost('/api/requisition/gen_dimensions',{title,jd_text:jd,objective:obj});
+    const dims=(d&&d.dimensions)||[];
+    if(!dims.length){hint.textContent='未能生成建议,可手动添加。';}
+    else{document.getElementById('dim-rows').innerHTML='';dims.forEach(x=>addDimRow(x.name,x.description));
+      hint.innerHTML=`已生成 <b>${dims.length}</b> 条建议,可直接编辑或删除后再发起。`;}
+  }catch(e){hint.textContent='生成失败:'+(e&&e.message||e);}
+  finally{btn.disabled=false; btn.textContent=old;}
+}
+let ROLE_TPL={};
+async function loadRoleTemplates(){
+  const sel=document.getElementById('r-tpl'); if(!sel)return;
+  try{const d=await jget('/api/roles');(d.roles||[]).forEach(r=>{ROLE_TPL[r.role_id]=r;
+    const op=document.createElement('option');op.value=r.role_id;
+    op.textContent=r.title;sel.appendChild(op);});
+  }catch(e){}
+}
+function applyRoleTpl(){
+  const rid=document.getElementById('r-tpl').value, r=ROLE_TPL[rid], out=document.getElementById('r-result');
+  if(!r){out.innerHTML='未套用模板:将按填写的岗位 JD 与面试表现进行评估。';return;}
+  document.getElementById('r-title').value=r.title;
+  document.getElementById('r-obj').value=`招聘${r.title},公平、可解释、可验证的录用建议`;
+  document.getElementById('r-jd').value=r.jd||''; countChars('r-jd','r-jd-cc');
+  setBad('r-title',false); setBad('r-jd',false);
+  out.innerHTML=`✅ 已套用「${esc(r.title)}」模板,已自动填入 JD 与目标,可按需修改。`;
+}
+async function submitReq(){
+  const out=document.getElementById('r-result');
+  const miss=validate([['r-title','岗位标题'],['r-jd','岗位 JD']]);
+  if(miss.length){out.textContent='请填写:'+miss.join('、');return;}
+  const title=val('r-title'), jd=val('r-jd');
+  out.textContent='创建中…';
+  const rq=await jpost('/api/requisition',{title,department:val('r-dep')||'部门',
+    headcount:parseInt(document.getElementById('r-hc').value||'1'),role_id:val('r-tpl'),
+    objective:val('r-obj')||('招聘'+title),jd_text:jd,custom_dimensions:collectDims()});
+  // 刷新顶部岗位下拉
+  const sel=document.getElementById('reqsel');const op=document.createElement('option');op.value=rq.req_id;op.textContent=title;sel.appendChild(op);
+  out.innerHTML=`✅ 需求已发起:<b>${esc(title)}</b>(${esc(rq.req_id)})。下一步:
+    <button class="btn" onclick="nav('new')">录入候选人</button>
+    <button class="btn" onclick="copyApply()">复制投递链接发给候选人</button>`;
+}
+
+/* ===== 岗位管理 ===== */
+async function renderJobs(){
+  const reqs=await jget('/api/requisitions');
+  const host=document.getElementById('v-jobs');
+  if(!reqs.length){host.innerHTML=`<div class="panel"><div class="empty">还没有岗位。<div class="actbar" style="justify-content:center"><button class="btn primary" onclick="nav('req')">发起招聘需求</button></div></div></div>`;return;}
+  host.innerHTML=`<div class="panel"><h3>岗位列表 · ${reqs.length}</h3>
+    <div class="sub">关闭后该岗位不再出现在候选人投递页;编制进度 = 已发 Offer / 编制数。</div>
+    ${reqs.map(r=>`<div class="reqrow ${r.status==='closed'?'closed':''}">
+      <div class="t"><b>${esc(r.title)}</b> <span class="pill ${r.status==='open'?'p-adv':'p-rej'}">${r.status==='open'?'招聘中':'已关闭'}</span>
+        <small><br>${esc(r.department)} · 投递 ${esc(r.applicants)} 人 · 编制 ${esc(r.offers)}/${esc(r.headcount)}</small></div>
+      <button class="btn" onclick="copyApply()">投递链接</button>
+      <button class="btn ${r.status==='open'?'danger':''}" onclick="toggleReq('${esc(r.req_id)}')">${r.status==='open'?'关闭岗位':'重新开放'}</button>
+    </div>`).join('')}</div>`;
+}
+async function toggleReq(rid){
+  const r=await jpost('/api/requisition/'+rid+'/close',{});
+  if(r&&r.ok){toast(r.status==='closed'?'岗位已关闭':'岗位已重新开放');renderJobs();}
+  else toast((r&&r.error)||'操作失败');
+}
+
+/* ===== ② 录入候选人(选已有岗位) ===== */
+async function renderNew(){
+  const reqs=await jget('/api/requisitions?only_open=true');
+  const opts=reqs.length?reqs.map(r=>`<option value="${esc(r.req_id)}">${esc(r.title)}（${esc(r.department)}）</option>`).join('')
+    :'<option value="">(还没有岗位,请先发起需求)</option>';
+  document.getElementById('v-new').innerHTML=`
+   <div class="panel">
+    <h3>➕ 录入候选人</h3>
+    <div class="sub">选择一个已发起的岗位,录入候选人简历并初筛。<b>过初筛后停在「初筛」,由你在看板/详情运行 AI 评估</b>(AI 面试+沙盒自动完成后进入人工复试)。</div>
+    ${reqs.length?'':'<div class="finding f-warn">还没有岗位。请先到「发起招聘需求」创建一个岗位。</div>'}
+    <div class="grid2">
+      <div><div class="muted" style="margin-bottom:4px">应聘岗位 *</div>
+        <select class="inp" id="n-req" style="margin-bottom:10px">${opts}</select>
+        <div class="muted" style="margin-bottom:4px">候选人姓名 *</div>
+        <input class="inp" id="n-name" placeholder="如:赵敏"/></div>
+      <div><div class="muted" style="margin-bottom:4px">候选人简历 *(可上传 PDF / Word / txt 自动解析)</div>
+        <input type="file" accept=".pdf,.docx,.txt,.md" onchange="uploadResumeTo(this,'n-resume','n-fstat')" style="margin-bottom:6px"/>
+        <div class="jobtag" id="n-fstat"></div>
+        <textarea id="n-resume" style="height:140px" placeholder="可上传文件自动解析,或直接粘贴简历文本(技能 / 项目 / 成果)" oninput="countChars('n-resume','n-resume-cc')"></textarea>
+        <div class="cc" id="n-resume-cc">0 字</div></div>
+    </div>
+    <div class="actbar"><button class="btn primary" onclick="submitNew()" ${reqs.length?'':'disabled'}>提交并初筛</button></div>
+    <div id="n-result" class="sub" style="margin-top:10px"></div>
+   </div>`;
+}
+async function submitNew(){
+  const req_id=document.getElementById('n-req').value;
+  const out=document.getElementById('n-result');
+  if(!req_id){setBad('n-req',true);out.textContent='请选择岗位(或先发起需求)。';return;}
+  const miss=validate([['n-name','候选人姓名'],['n-resume','候选人简历']]);
+  if(miss.length){out.textContent='请填写:'+miss.join('、');return;}
+  const name=val('n-name'), resume=val('n-resume');
+  out.textContent='正在投递并初筛…';
+  const ap=await jpost('/api/apply',{req_id,name,resume_text:resume});
+  if(!ap.ok){out.textContent=ap.error||'提交失败。';return;}
+  if(ap.passed){
+    out.innerHTML=`✅ <b>${esc(name)}</b> 已通过初筛。下一步:运行 AI 评估(AI 面试 + 沙盒)。`;
+    setTimeout(()=>openDetail(ap.app_id),500);
+  }else{
+    out.innerHTML=`ℹ️ <b>${esc(name)}</b> 初筛未通过(匹配度不足),已婉拒。可在看板「不通过」列查看。`;
+    setTimeout(()=>nav('board'),600);
+  }
+}
+const val=id=>document.getElementById(id).value.trim();
+function setBad(id,bad){const e=document.getElementById(id);if(!e)return;
+  e.classList.toggle('bad',!!bad);
+  if(bad)e.addEventListener('input',()=>e.classList.remove('bad'),{once:true});}
+function validate(fields){ // fields: [[id,label],...] → 返回缺失项标签,并高亮/聚焦首个
+  const miss=fields.filter(([id])=>!val(id));
+  fields.forEach(([id])=>setBad(id,!val(id)));
+  if(miss.length)document.getElementById(miss[0][0]).focus();
+  return miss.map(m=>m[1]);}
+function countChars(id,ccId){const e=document.getElementById(id),c=document.getElementById(ccId);
+  if(e&&c)c.textContent=e.value.trim().length+' 字';}
+async function uploadResumeTo(inp,target,statId){
+  const f=inp.files&&inp.files[0]; if(!f)return;
+  const st=document.getElementById(statId);
+  if(f.size>4*1024*1024){if(st)st.textContent='文件过大(>4MB)';inp.value='';return;}
+  if(st)st.textContent='解析中…';
+  const fd=new FormData(); fd.append('file',f);
+  try{const r=await fetch('/api/upload_resume',{method:'POST',credentials:'same-origin',body:fd}); const d=await r.json();
+    if(!d.ok){if(st)st.textContent='解析失败:'+esc(d.error||'');return;}
+    document.getElementById(target).value=d.text; setBad(target,false);
+    if(target==='n-resume')countChars('n-resume','n-resume-cc');
+    if(st)st.textContent='✓ 已解析 '+esc(d.format)+',提取 '+esc(d.chars)+' 字';
+  }catch(e){if(st)st.textContent='上传失败';}
+}
+
+/* ===== 使用说明 ===== */
+function renderGuide(){
+  document.getElementById('v-guide').innerHTML=`
+   <div class="panel guide">
+     <h3>📖 使用说明</h3>
+     <div class="sub">系统分两类使用者:<b>候选人</b>自助投递并完成 AI 面试;<b>用人单位</b>(HR / 用人部门 / 面试官)负责发布岗位、运行评估与最终决策。AI 负责规模化、客观化的评估,人负责最终判断。</div>
+   </div>
+   <div class="panel guide">
+     <h3>🧑‍💼 候选人怎么用</h3>
+     <ol class="steps">
+       <li><b>① 收到投递链接</b> — 打开用人单位发来的公开投递页,选择应聘岗位,填写或上传简历后提交。</li>
+       <li><b>② 自动初筛</b> — 系统即时比对你的简历与岗位要求;通过后进入 AI 面试环节,未通过会给出说明。</li>
+       <li><b>③ AI 面试</b> — 与 AI 面试官进行一场自适应对话:它会顺着你的回答逐层追问;最后一环还会有一位 <b>AI 同事</b>加入,和你就一个真实线上问题协作几轮。</li>
+       <li><b>④ 完成与反馈</b> — 面试结束后可查看一份<b>面试反馈</b>(整体表现与建议,不含内部评分细节);最终结果由用人单位通过邮件通知。</li>
+     </ol>
+   </div>
+   <div class="panel guide">
+     <h3>🏢 用人单位怎么用</h3>
+     <ol class="steps">
+       <li><b>① 发起招聘需求</b>(用人部门)— 在「发起招聘需求」填岗位、JD、编制,并可自定义岗位特定评估维度。</li>
+       <li><b>② 候选人投递 / 录入</b> — 把投递链接发给候选人自助投递;HR 也可在「录入候选人」代为录入。</li>
+       <li><b>③ 初筛门控</b>(<span class="tag">⚙ 系统自动</span>)— 系统语义比对自动初筛:通过进「初筛」列;不通过自动婉拒,可在看板「不通过」列查看原因。</li>
+       <li><b>④ 运行 AI 评估</b>(<span class="tag">🤖 AI 自动</span>)— 点 <span class="tag">▶ 运行 AI 评估</span>,系统自动跑 交互面试 → 五维评分 → 核验自纠 → 报告 → <b>数字分身沙盒</b>(真实业务任务、客观判分),全过程可展开查看。</li>
+       <li><b>⑤ 人工复试</b>(<span class="tag">🧑 人工</span>)— HR / 用人部门 / 面试官借助 AI 报告(建议追问 / 重点核实 / 面试↔沙盒背离提示)进一步面试并记录结论。</li>
+       <li><b>⑥ 会签决策</b>(<span class="tag">🧑 人工</span>)— HR 提议、用人部门会签终签,通过(Offer)/ 拒绝;需复核的进「我的待办」,可转交、评论,全程留痕。</li>
+       <li><b>⑦ 概览 / 群体洞察 / 导出</b> — 概览看全局 KPI 与进度;群体数据洞察做分群 / 公平性分析;候选人详情可导出简历与报告。</li>
+     </ol>
+     <div class="sub" style="margin-top:8px;background:var(--brand-soft);padding:8px 12px;border-radius:8px">看板用颜色标注每个环节的<b>执行主体</b>:<span class="actor-tag ac-auto">⚙ 系统</span> 规则初筛 · <span class="actor-tag ac-ai">🤖 AI 自动</span> 面试+沙盒 · <span class="actor-tag ac-human">🧑 人工</span> 复试与决策。不通过的候选人可查看 AI / 人工双评价原因,并做跨岗位流转测试。</div>
+   </div>`;
+}
+
+function toast(t){let c=document.getElementById('toast');if(!c){c=document.createElement('div');c.id='toast';document.body.appendChild(c);}
+  const m=document.createElement('div');m.className='toast-i';m.textContent=t;c.appendChild(m);setTimeout(()=>m.remove(),2800);}
+
+/* ===== 启动 ===== */
+(async()=>{
+  try{const r=await fetch('/api/me',{credentials:'same-origin'});
+    if(r.status===200){const d=await r.json();ME=d.user;showApp();}else{showLogin();}
+  }catch(e){showLogin();}
+})();
+</script>
+<div class="ovl" id="ovl" onclick="if(event.target===this)closeOvl()"><div class="ovl-box" id="ovl-box"></div></div>
+</body>
+</html>

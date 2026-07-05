@@ -1,0 +1,16 @@
+# TalentTwin —— KDD Cup 2026 Creative Track
+# mock 模式仅需 numpy/pandas/scipy/pydantic;deepseek 用 openai;web 用 fastapi/uvicorn/python-multipart。
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+openai>=1.40
+pandas>=2.0
+numpy>=1.23
+scipy>=1.10
+pydantic>=2.0
+pytest>=7.0
+# 多格式简历解析(docparse):Word/.docx 与 PDF
+python-docx>=1.1
+pypdf>=4.0
+# 真数据沙盒评测出图(scripts/run_sandbox_eval.py;可选,缺失时降级为纯文本)
+matplotlib>=3.7

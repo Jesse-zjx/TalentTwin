@@ -1,0 +1,20 @@
+# 镜像只需源码 + 依赖,排除大体积/无关物,避免镜像膨胀(否则 repos/ 数据集会撑到 GB 级)
+.git
+repos/
+submission/
+tools/
+docs/
+results/
+backups/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+*.tar.gz
+*.zip
+.env
+.venv/
+venv/
+node_modules/
+live_demo.out
+*.memory.json

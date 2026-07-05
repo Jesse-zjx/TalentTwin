@@ -1,0 +1,53 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- 虚拟环境 ----
+.venv/
+venv/
+env/
+ENV/
+
+# ---- 密钥/本地配置(切勿提交)----
+.env
+.env.local
+
+# ---- 运行时生成的状态/产物 ----
+state/
+downloads/
+backups/
+*.tar.gz
+*.corrupt
+# 数据备份副本(*.bak.* 等历史快照,不入库)
+data/*bak*
+# 运行时旁挂数据(跨会话记忆 / Claude Code 工作区,不入库)
+data/agent_memory.json
+data/cc_sessions.json
+data/cc_workspaces/
+
+# Agent 跨会话记忆(运行时持久化)
+*.memory.json
+# 评测产物(run_sandbox_eval 出图/JSON,运行时生成)
+results/
+
+# ---- 第三方数据集(体量大 / 许可独立;不入库,按路径引用)----
+repos/
+
+# ---- 提交材料 / 本地工具(体量大、与项目运行无关,不入库)----
+submission/
+tools/
+
+# ---- 编辑器/系统 ----
+.DS_Store
+.idea/
+.vscode/
+*.swp

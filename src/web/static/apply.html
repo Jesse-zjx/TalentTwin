@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>投递简历 · TalentTwin</title>
+<style>
+  :root{--brand:#6366f1;--brand2:#4f46e5;--teal:#0d9488;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--ok:#16a34a}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-size:16px;font-family:-apple-system,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;
+    color:var(--ink);display:flex;align-items:center;justify-content:center;padding:24px;
+    background:radial-gradient(1200px 600px at 70% -10%,#312e81 0%,#1e1b4b 40%,#0f172a 100%)}
+  .box{width:680px;max-width:96vw;background:#fff;border-radius:20px;padding:36px 38px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:750;font-size:22px}
+  .logo .d{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--brand),var(--teal));
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+  .sub{color:var(--mut);font-size:15px;margin:8px 0 22px;line-height:1.6}
+  label{display:block;font-size:14.5px;color:var(--mut);margin:16px 0 7px;font-weight:600}
+  input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;font-size:15.5px;outline:none;font-family:inherit}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px #eef2ff}
+  textarea{height:180px;resize:vertical;line-height:1.55}
+  .jobdesc{font-size:13.5px;color:var(--mut);margin-top:7px;min-height:18px;line-height:1.55}
+  .tpl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
+  .tpl button{flex:0 0 auto;padding:7px 13px;border:1px solid var(--line);border-radius:20px;background:#f8fafc;color:var(--brand2);font-size:13px;font-weight:600;cursor:pointer}
+  .tpl button:hover{background:#eef2ff;border-color:var(--brand)}
+  button.go{width:100%;margin-top:22px;padding:14px;border:0;border-radius:11px;background:var(--brand);color:#fff;font-weight:680;cursor:pointer;font-size:16.5px}
+  button.go:hover{background:var(--brand2)}
+  button.go:disabled{opacity:.6;cursor:default}
+  .err{color:#e11d48;font-size:14px;margin-top:10px;min-height:18px}
+  .done{text-align:center;padding:18px 0}
+  .done .ic{width:64px;height:64px;border-radius:50%;background:#dcfce7;color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:34px;margin:0 auto 14px}
+  .done h2{margin:0 0 8px} .done p{color:var(--mut);margin:0 0 18px}
+  .foot{text-align:center;color:#94a3b8;font-size:12px;margin-top:18px}
+  a{color:#c7d2fe}
+  .badge{display:inline-block;background:#eef2ff;color:var(--brand2);border-radius:20px;padding:3px 12px;font-size:12px;font-weight:600;margin-left:8px}
+  /* AI 面试:左「面试说明」+ 右「聊天窗」(仿即时通讯) */
+  .box.wide{width:1180px}
+  .chatwrap{text-align:left}
+  .chatgrid{display:grid;grid-template-columns:288px 1fr;gap:18px;margin-top:14px;align-items:start}
+  .chatinfo{background:#f8fafc;border:1px solid var(--line);border-radius:14px;padding:16px 17px}
+  .chatinfo h4{margin:0 0 8px;font-size:16px}
+  .chatinfo .ci-sub{font-size:13.5px;color:var(--mut);line-height:1.65}
+  .chatinfo .steps{list-style:none;margin:12px 0 0;padding:0}
+  .chatinfo .steps li{position:relative;padding:0 0 10px 20px;font-size:13px;color:#475569;line-height:1.5}
+  .chatinfo .steps li:before{content:"";position:absolute;left:4px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--brand)}
+  .prog{font-size:13px;color:var(--mut);margin-top:14px}
+  .pbar{height:7px;background:#e9edf5;border-radius:20px;overflow:hidden;margin-bottom:5px}
+  .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2,#4f46e5));transition:width .4s}
+  /* 聊天窗口 */
+  .chatwin{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 8px 30px -18px rgba(15,23,42,.25)}
+  .chathd{display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--line);background:#fff}
+  .chathd .av{width:36px;height:36px;flex:0 0 36px}
+  .chathd .who{font-weight:700;font-size:15px}
+  .chathd .st{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:5px;margin-top:1px}
+  .dotlive{width:8px;height:8px;border-radius:50%;background:#16a34a;display:inline-block}
+  .dotlive.off{background:#f59e0b;animation:pulse 1s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+  .msgs{display:flex;flex-direction:column;gap:12px;height:48vh;min-height:320px;overflow:auto;padding:16px 15px;background:#f6f7fb}
+  .row{display:flex;gap:9px;align-items:flex-start;max-width:100%}
+  .row.me{flex-direction:row-reverse}
+  .av{width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}
+  .av.ai{background:linear-gradient(135deg,var(--brand),var(--teal))}
+  .av.me{background:var(--teal)}
+  .av.co{background:linear-gradient(135deg,#f59e0b,#ea580c)}
+  .col{display:flex;flex-direction:column;gap:3px;max-width:80%;min-width:0}
+  .row.me .col{align-items:flex-end}
+  .nm{font-size:11.5px;color:var(--mut);margin:0 5px;font-weight:600}
+  .nm .dm{color:var(--brand2);font-weight:600}
+  .bub{padding:10px 13px;border-radius:14px;font-size:15px;line-height:1.62;word-break:break-word}
+  .row.ai .bub{background:#fff;border:1px solid var(--line);border-top-left-radius:4px;color:#1e293b}
+  .row.co .bub{background:#fff7ed;border:1px solid #fed7aa;border-top-left-radius:4px;color:#7c2d12}
+  .row.me .bub{background:linear-gradient(135deg,var(--brand),var(--brand2,#4f46e5));border-top-right-radius:4px;color:#fff}
+  .sysev{align-self:center;font-size:12px;color:var(--mut);background:#eef2f7;border-radius:20px;padding:4px 13px;margin:2px 0}
+  .sysev.join{background:#dcfce7;color:#166534}
+  .sysev.leave{background:#f1f5f9;color:#64748b}
+  /* 连接中遮罩 */
+  .connbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:52px 20px;text-align:center;margin:auto}
+  .spinner{width:42px;height:42px;border:4px solid #e5e7eb;border-top-color:var(--brand);border-radius:50%;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .connbox .ct{font-weight:680;font-size:15.5px}
+  .connbox .cs{font-size:13px;color:var(--mut)}
+  .connbox .pbar{width:210px;height:6px}
+  .connbox .pbar i{width:35%;animation:load 1.4s ease-in-out infinite}
+  @keyframes load{0%{margin-left:-40%}100%{margin-left:110%}}
+  /* 输入行 */
+  .inrow{display:flex;gap:8px;align-items:flex-end;padding:12px 14px;border-top:1px solid var(--line);background:#fff}
+  .inrow textarea{height:54px;resize:none;margin:0}
+  .inrow textarea:disabled{background:#f1f5f9;cursor:not-allowed}
+  .sendb{flex:0 0 auto;padding:0 18px;height:46px;border:0;border-radius:11px;background:var(--brand);color:#fff;font-weight:650;cursor:pointer;font-size:15px}
+  .sendb:disabled{opacity:.5;cursor:default}
+  .typing .bub{display:inline-flex;gap:4px;align-items:center;padding:12px 14px}
+  .typing .dot{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:blink 1.2s infinite}
+  .typing .dot:nth-child(2){animation-delay:.2s}.typing .dot:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}
+  .intro{align-self:center;background:#eef2ff;border:1px solid #e0e7ff;border-radius:12px;padding:11px 14px;font-size:13px;color:#4338ca;margin:2px 0;line-height:1.6;max-width:92%}
+  .fb{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;text-align:left;margin:4px 0}
+  .fb h3{margin:0 0 8px;font-size:15px}.fb .lbl{font-size:12px;color:var(--mut);margin:10px 0 4px;font-weight:600}
+  .fb .chip{display:inline-block;background:#eef2ff;color:var(--brand2);border-radius:16px;padding:4px 11px;font-size:12.5px;margin:0 6px 6px 0}
+  .fb .fair{font-size:12px;color:#64748b;border-top:1px dashed var(--line);padding-top:10px;margin-top:12px}
+  @media(max-width:820px){
+    .box.wide{width:100%}
+    .chatgrid{grid-template-columns:1fr}
+    .chatinfo .steps{display:none}
+  }
+  @media(max-width:600px){
+    body{padding:10px;align-items:flex-start}
+    .box{width:100%;padding:20px 16px;border-radius:16px}
+    .msgs{height:56vh}
+    .inrow textarea{height:48px}.sendb{padding:0 14px;height:48px}
+  }
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="logo"><span class="d">◆</span> 加入我们<span class="badge">候选人门户</span></div>
+  <div class="sub">TalentTwin · 在线投递 + AI 面试。填写后由 AI 招聘流程公平评估,HR 会与你联系。<br><span style="font-size:12px">招聘方/HR 请前往 <a href="/" style="color:var(--brand2)">招聘方工作台 →</a></span></div>
+  <div id="form">
+    <label>应聘岗位</label>
+    <select id="job"><option value="">加载中…</option></select>
+    <div class="jobdesc" id="jobdesc"></div>
+    <label>姓名</label>
+    <input id="name" placeholder="你的姓名" oninput="validateApply()"/>
+    <label>上传简历文件(可选 · PDF / Word / txt,自动解析填入)</label>
+    <input id="file" type="file" accept=".pdf,.docx,.txt,.md" onchange="uploadResume(this)"/>
+    <div class="jobdesc" id="fstat"></div>
+    <label>简历 / 自我介绍</label>
+    <div class="tpl" id="tpl">
+      <span style="font-size:13px;color:var(--mut);align-self:center">没有简历?一键填入不同岗位的示例(会自动选中对应岗位):</span>
+      <button type="button" onclick="fillTpl('de')">💪 数据工程师(优秀)</button>
+      <button type="button" onclick="fillTpl('acct')">📒 会计/审计(优秀)</button>
+      <button type="button" onclick="fillTpl('bio')">🧬 生物统计(优秀)</button>
+      <button type="button" onclick="fillTpl('mid')">🙂 数据分析(值得一面)</button>
+      <button type="button" onclick="fillTpl('weak')">🤔 跨行转岗(大概率不过)</button>
+    </div>
+    <textarea id="resume" placeholder="可上传文件自动解析,或直接粘贴:核心技能、项目经历、成果数据(越具体评估越准)" oninput="validateApply()"></textarea>
+    <div class="jobdesc" id="rc" style="text-align:right;margin-top:2px"></div>
+    <button class="go" id="btn" onclick="submitApply()">提交投递</button>
+    <div class="err" id="err"></div>
+    <div style="text-align:center;margin-top:14px"><a href="#" onclick="toggleStatus();return false" style="font-size:13px;color:var(--brand2)">已投递过?查询进度 →</a></div>
+    <div id="status-box" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+      <label>查询编号</label><input id="s-id" placeholder="投递成功时给你的编号(app_...)"/>
+      <label>姓名</label><input id="s-name" placeholder="投递时填写的姓名"/>
+      <button class="go" style="margin-top:12px" onclick="checkStatus()">查询</button>
+      <div id="s-result" style="margin-top:10px;font-size:14px"></div>
+    </div>
+  </div>
+  <div id="ok" style="display:none"></div>
+  <div id="chat" class="chatwrap" style="display:none">
+    <div class="logo" style="font-size:18px"><span class="d">🤖</span> AI 面试 <span class="badge" id="chat-job"></span></div>
+    <div class="chatgrid">
+      <div class="chatinfo">
+        <h4>本场 AI 面试</h4>
+        <div class="ci-sub">一场由 AI 面试官主导的自适应对话:它会顺着你的回答逐层追问、把控节奏,最后一道题还会请一位 <b>AI 同事</b> 加入,和你就一个真实线上问题协作几轮,考察沟通与配合。</div>
+        <div class="prog" id="prog"></div>
+        <ul class="steps">
+          <li>结合<b>真实经历</b>作答,尽量给出具体动作、数据与结果</li>
+          <li>回车发送,Shift+Enter 换行</li>
+          <li>评估只看岗位相关能力,与姓名 / 性别 / 年龄 / 院校无关</li>
+        </ul>
+      </div>
+      <div class="chatwin">
+        <div class="chathd">
+          <div class="av ai">🤖</div>
+          <div><div class="who">AI 面试官</div><div class="st" id="chat-st"><span class="dotlive off"></span><span id="chat-stx">连接中…</span></div></div>
+        </div>
+        <div class="msgs" id="msgs"></div>
+        <div class="inrow" id="inrow">
+          <textarea id="ans" disabled placeholder="连接成功后即可作答…" oninput="ansHint()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendReply();}"></textarea>
+          <button class="sendb" id="sendb" onclick="sendReply()" disabled>发送</button>
+        </div>
+        <div id="anshint" style="display:none;padding:4px 4px 0;font-size:12.5px;color:var(--muted)">💡 可以再具体些:补上当时的背景、你的具体动作和量化结果,评估会更准。</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot">© TalentTwin · 数字分身招聘智能体</div>
+</div>
+<script>
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// 轻量 Markdown 渲染:标题/加粗/列表(先转义再替换,安全),用于 JD 预览避免出现裸 ## / ** 符号
+function mdLite(src){
+  src=String(src||'').replace(/<!--[\s\S]*?-->/g,'');   // 去掉 JD 里的内部标注(如沙盒绑定注释)
+  const lines=src.split(/\r?\n/); let html=''; let inUl=false;
+  const closeUl=()=>{if(inUl){html+='</ul>';inUl=false;}};
+  for(let ln of lines){
+    let s=esc(ln.trim());
+    if(!s){closeUl();continue;}
+    let m=s.match(/^#{1,6}\s+(.*)$/);
+    if(m){closeUl();html+='<div style="font-weight:700;color:var(--tx,#0f172a);margin:6px 0 2px">'+m[1]+'</div>';continue;}
+    if(/^[-*•]\s+/.test(s)){if(!inUl){html+='<ul style="margin:2px 0 2px 18px;padding:0">';inUl=true;}html+='<li>'+s.replace(/^[-*•]\s+/,'')+'</li>';continue;}
+    closeUl();
+    s=s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>');
+    html+='<div>'+s+'</div>';
+  }
+  closeUl(); return html;
+}
+async function jget(u){return (await fetch(u)).json()}
+async function loadJobs(){
+  const sel=document.getElementById('job');
+  try{
+    const jobs=await jget('/api/public/jobs');
+    if(!jobs.length){sel.innerHTML='<option value="">暂无开放岗位</option>';return;}
+    window._JOBS={}; jobs.forEach(j=>window._JOBS[j.req_id]=j);
+    sel.innerHTML='<option value="">请选择岗位…</option>'+jobs.map(j=>`<option value="${esc(j.req_id)}">${esc(j.title)}（${esc(j.department)}）</option>`).join('');
+    sel.onchange=()=>{const j=window._JOBS[sel.value];const el=document.getElementById('jobdesc');validateApply();
+      if(!j){el.innerHTML='';return;}
+      const jd=(j.jd_text||j.objective||'').replace(/<!--[\s\S]*?-->/g,'').trim();
+      const head='<div style="margin-bottom:4px"><b>'+esc(j.title)+'</b> · '+esc(j.department)+'</div>';
+      el.innerHTML=head+(jd.length>600
+        ? mdLite(jd.slice(0,600))+'<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--brand2)">展开完整 JD</summary><div style="margin-top:6px">'+mdLite(jd)+'</div></details>'
+        : mdLite(jd));};
+  }catch(e){sel.innerHTML='<option value="">加载失败</option>';}
+}
+function validateApply(){
+  const req_id=(document.getElementById('job').value||'');
+  const name=(document.getElementById('name').value||'').trim();
+  const resume=(document.getElementById('resume').value||'').trim();
+  const btn=document.getElementById('btn'); const err=document.getElementById('err');
+  const rc=document.getElementById('rc');
+  if(rc){const n=resume.length; rc.textContent=n+' 字'+(n>0&&n<10?' · 至少 10 字':''); rc.style.color=(n>0&&n<10)?'var(--bad,#dc2626)':'var(--mut)';}
+  let msg='';
+  if(!req_id)msg='请选择应聘岗位。';
+  else if(!name)msg='请填写姓名。';
+  else if(resume.length<10)msg='简历至少 10 字(越具体评估越准)。';
+  const ok=!msg;
+  if(btn){btn.disabled=!ok; btn.style.opacity=ok?'':'.55'; btn.style.cursor=ok?'':'not-allowed';}
+  // 仅在已开始填写时提示,避免一进页面就报错
+  if(err&&(name||resume||req_id))err.textContent=msg; else if(err)err.textContent='';
+  return ok;
+}
+// 示例候选人:覆盖多个岗位家族(数据/会计/生物统计等),分别对应通过/边界/不过初筛,便于快速体验全流程。
+// req 字段用于自动选中对应岗位;简历为完整 A4 篇幅,与系统内既有候选人一致。
+const _TPL={
+  de:{name:'林致远(示例)',req:'req01',resume:`# 林致远 · 数据工程师
+
+- 电话：138-0000-0007　|　邮箱：lin.de@example.com　|　城市：上海(可出差)
+- 求职意向：数据工程师 / 数据平台工程师　|　期望到岗：一个月内
+
+## 个人概要
+6 年数据工程经验,聚焦大规模数据清洗、ETL/ELT 管道建设与数据质量治理。主导过日处理千万级数据平台的质量专项,擅长把"脏数据"从被动救火转为可度量、可预警、可回溯的工程化治理,能独立完成需求梳理、建模、开发到上线运维的全链路。
+
+## 核心技能
+- 语言与框架：Python(pandas / PySpark)、SQL(复杂窗口 / CTE 调优)、Scala 基础
+- 大数据：Spark、Hive、Kafka、Flink(实时管道)、Airflow / DolphinScheduler 调度编排
+- 存储与仓库：ClickHouse、Doris、MySQL / PostgreSQL、数据湖(Iceberg)
+- 数据质量：字段级校验规则、缺失率 / 重复率 / 一致性监控、异常根因定位、数据血缘
+- 工程化：Git、Docker、CI/CD、数据测试(great_expectations)、监控告警
+
+## 工作经历
+### 某电商科技公司 · 高级数据工程师(2021.05 – 至今)
+- 负责用户行为与交易域数据平台,日处理埋点 3000 万+ 条,支撑十余个下游分析与算法团队。
+- 主导数据质量治理:建立字段级校验规则库与缺失 / 重复 / 口径一致性监控,核心表缺失率由 8% 降至 0.3%,数据事故月均从 6 起降至 1 起内。
+- 设计 Kafka + Flink 实时管道,将核心指标时效从 T+1 降到分钟级;用 Airflow 重构离线调度,失败自动重试与告警,值班工时减少约 40%。
+
+### 某互联网公司 · 数据工程师(2019.07 – 2021.04)
+- 承接 ETL 开发与维护,用 Spark / Hive 完成多源异构数据清洗、去重、标准化与入仓。
+- 编写自动化对账与稽核脚本,定位并修复历史口径不一致,恢复报表可信度。
+
+## 项目经历
+- **数据质量平台**：从 0 到 1 搭建规则配置化质量校验平台,支持阈值告警与血缘追溯,被 5 个业务线复用。
+- **实时用户画像管道**：Kafka→Flink→ClickHouse,支撑运营实时圈选,查询 P95 < 1s。
+
+## 教育背景
+- 某大学　计算机科学与技术　本科`},
+  acct:{name:'苏晴(示例)',req:'req_accountant_auditor',resume:`# 苏晴 · 会计 / 审计
+
+- 电话：138-0000-0008　|　邮箱：su.acct@example.com　|　城市：北京
+- 求职意向：会计 / 审计员　|　持证：CPA(通过 5 门)、中级会计师
+
+## 个人概要
+5 年财务会计与审计经验,熟悉总账、往来、成本与费用全流程核算,主导过月度关账与年度审计配合。对借贷方向、小数精度与科目口径极为严谨,擅长用 Excel / Python 做大批量流水稽核与差异定位。
+
+## 核心技能
+- 会计核算：总账 / 明细账、往来对账、成本费用归集、期末计提与结转
+- 审计：凭证抽样、截止性测试、函证、审计底稿编制
+- 工具：金蝶 / 用友 ERP、Excel(数据透视 / 函数)、Python(pandas 流水稽核)、SQL
+
+## 工作经历
+### 某制造业集团 · 会计主管(2021.03 – 至今)
+- 负责月度关账,统筹应收 / 应付 / 存货 / 费用核算,将关账周期从 5 天压缩到 2.5 天。
+- 用 pandas 编写银行流水与总账的自动对账脚本,精确核对存取款方向与期末余额,差异定位效率提升 6 倍。
+- 配合年度审计,独立编制底稿,连续两年零重大调整事项。
+
+### 某会计师事务所 · 审计员(2019.06 – 2021.02)
+- 参与十余家企业年报审计,负责货币资金、往来与收入循环的实质性测试与函证。
+- 复核大额流水与异常凭证,识别并纠正多起科目误记与截止性错误。
+
+## 教育背景
+- 某财经大学　会计学　本科`},
+  bio:{name:'钟毓(示例)',req:'req_biostatistician',resume:`# 钟毓 · 生物统计师
+
+- 电话：138-0000-0009　|　邮箱：zhong.bio@example.com　|　城市：苏州
+- 求职意向：生物统计师　|　方向：临床试验统计分析
+
+## 个人概要
+4 年临床与流行病学统计经验,熟悉临床试验统计分析计划(SAP)撰写、多条件人群筛选、分层比较与事件率 / 生存分析,对纳排标准、区间端点与数值可复现性要求严格。
+
+## 核心技能
+- 统计方法：假设检验、回归、生存分析(Kaplan-Meier / Cox)、分层与亚组分析
+- 工具：R、Python(pandas / statsmodels / lifelines)、SAS 基础、SQL
+- 规范：SAP / TFL 编制、CDISC 概念、可复现分析(脚本化 + 版本管理)
+
+## 工作经历
+### 某医药研发企业 · 生物统计师(2021.04 – 至今)
+- 负责多项 II / III 期试验的统计分析,独立完成人群筛选、分层比较与事件率计算,数值全部脚本化可复现。
+- 严格核对纳排标准与区间端点,发现并修正数据集口径不一致导致的分析偏差。
+
+### 某高校公共卫生学院 · 研究助理(2020.03 – 2021.03)
+- 参与队列研究的数据清洗与统计建模,产出可复现的分析报告与图表。
+
+## 教育背景
+- 某医科大学　流行病与卫生统计学　硕士`},
+  mid:{name:'周敏(示例)',req:'req01',resume:`# 周敏 · 数据分析
+
+- 城市：杭州　|　求职意向：数据分析 / 数据工程(入门)
+
+## 个人概要
+2 年数据分析经验,熟悉 Python、SQL 和 pandas,做过数据清洗与业务分析,写过一些数据质量校验脚本,细心、愿意学习。
+
+## 工作经历
+### 某电商公司 · 数据分析师(2022.06 – 至今)
+- 参与用户增长分析,负责拉数、留存与转化统计;做过基础的数据清洗与报表。
+- 写过简单的字段校验脚本,不过复杂的数据质量问题一般查资料后解决,具体提升数字记不太清。
+
+## 核心技能
+- Python(pandas 基础)、SQL(常规查询)、Excel、基础可视化
+
+## 教育背景
+- 某大学　信息管理　本科`},
+  weak:{name:'许乐(示例)',req:'req01',resume:`# 许乐 · 平面设计师(拟转行)
+
+## 个人概要
+平面设计师,4 年经验,主要做品牌视觉、海报与社交媒体配图,熟练 Photoshop、Illustrator 和 Figma。
+
+## 工作经历
+- 负责多个消费品牌的视觉升级与活动物料设计,擅长色彩搭配与版式,带过 3 人设计小组。
+
+## 说明
+- 对数据和编程接触很少,没有用过 Python 或写过代码,希望转型尝试数据方向。`}
+};
+function fillTpl(k){
+  const t=_TPL[k]; if(!t)return;
+  if(!document.getElementById('name').value.trim())document.getElementById('name').value=t.name;
+  document.getElementById('resume').value=t.resume;
+  // 自动选中匹配岗位(下拉存在该岗位时)
+  const job=document.getElementById('job');
+  if(job&&t.req){for(const o of job.options){if(o.value===t.req){job.value=t.req;job.dispatchEvent(new Event('change'));break;}}}
+  const st=document.getElementById('fstat');
+  if(st)st.textContent='✓ 已填入示例简历并选中对应岗位,可直接提交体验。';
+  validateApply();
+  document.getElementById('resume').scrollIntoView({behavior:'smooth',block:'center'});
+}
+async function submitApply(){
+  const req_id=document.getElementById('job').value;
+  const name=document.getElementById('name').value.trim();
+  const resume=document.getElementById('resume').value.trim();
+  const err=document.getElementById('err'); err.textContent='';
+  if(!validateApply())return;
+  const btn=document.getElementById('btn'); btn.disabled=true; btn.textContent='提交中…';
+  try{
+    const r=await fetch('/api/public/apply',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({req_id,name,resume_text:resume})});
+    const d=await r.json();
+    if(!d.ok){
+      err.textContent=d.error||'提交失败,请重试。';
+      if((d.error||'').includes('停止')||(d.error||'').includes('岗位')){
+        err.innerHTML+=' <a href="#" onclick="loadJobs();document.getElementById(\'job\').focus();return false" style="color:var(--brand2)">查看其他在招岗位 →</a>';
+      }
+      btn.disabled=false;btn.textContent='提交投递';return;}
+    window._APPLY={app_id:d.app_id||'',name,job:((window._JOBS||{})[req_id]||{}).title||''};
+    document.getElementById('form').style.display='none';
+    const ok=document.getElementById('ok'); ok.style.display='block';
+    if(d.screened_out){   // 未通过初筛:给出可理解的原因,而不是让候选人一头雾水
+      const gaps=(d.gaps||[]).map(g=>`<span class="chip" style="background:#fff7ed;color:#c2410c">${esc(g)}</span>`).join('');
+      ok.innerHTML=`<div class="fb"><div style="display:flex;align-items:center;gap:10px"><div class="ic" style="width:52px;height:52px;border-radius:50%;background:#fef2f2;color:#e11d48;display:flex;align-items:center;justify-content:center;font-size:28px">!</div><h3 style="margin:0">本次未通过初筛</h3></div>
+        <div style="margin-top:12px;font-size:14.5px;line-height:1.65">${esc(d.reason||'很遗憾,你的简历与本岗位的硬性要求匹配度不足。')}</div>
+        ${gaps?('<div class="lbl">主要差距</div>'+gaps):''}
+        <div class="fair">⚖️ 初筛只依据岗位相关的技能/经历,与姓名、性别、年龄、院校无关,结论可审计。可换更匹配的岗位再试,或补充更具体的项目经历与量化成果。</div>
+        <div style="display:flex;gap:10px;margin-top:14px">
+          <button class="go" style="flex:1" onclick="location.reload()">🔄 换个岗位再试</button></div></div>`;
+      return;
+    }
+    ok.innerHTML=`<div class="done"><div class="ic">✓</div><h2>投递成功!</h2>
+      <p>${esc(d.message||'我们已收到你的简历,HR 会尽快处理。')}</p>
+      <div style="background:#f1f5f9;border-radius:10px;padding:12px;margin:0 0 16px;text-align:left">
+        查询编号:<b>${esc(d.app_id||'')}</b><br><small style="color:#64748b">凭【编号 + 姓名】可随时查询进度,请妥善保存。</small></div>
+      <button class="go" onclick="startInterview()">🎤 开始 AI 面试</button>
+      <button class="go" style="background:#fff;color:var(--brand2);border:1px solid var(--line);margin-top:10px" onclick="location.reload()">再投一个岗位</button></div>`;
+  }catch(e){err.textContent='网络错误,请重试。';btn.disabled=false;btn.textContent='提交投递';}
+}
+async function uploadResume(inp){
+  const f=inp.files&&inp.files[0]; if(!f)return;
+  const st=document.getElementById('fstat');
+  if(f.size>4*1024*1024){st.textContent='文件过大(>4MB),请压缩或另存。';inp.value='';return;}
+  st.textContent='解析中…';
+  const fd=new FormData(); fd.append('file',f);
+  try{ const r=await fetch('/api/upload_resume',{method:'POST',body:fd}); const d=await r.json();
+    if(!d.ok){st.textContent='解析失败:'+esc(d.error||'');return;}
+    document.getElementById('resume').value=d.text;
+    st.textContent='✓ 已解析 '+esc(d.format)+',提取 '+esc(d.chars)+' 字并填入下方,可编辑后提交。';
+  }catch(e){st.textContent='上传失败,请重试或直接粘贴文本。';}
+}
+/* ===== AI 面试聊天 ===== */
+// 对话气泡轻量渲染:先转义,再渲染 **加粗** / `代码` / 去行首引用符 / 换行转 <br>(与招聘方端一致,避免露出裸 markdown)
+function fmtBub(s){
+  let h=esc(s).replace(/^[ \t]*&gt;[ \t]?/gm,'');
+  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  return h.replace(/\n/g,'<br>');
+}
+const _COLLEAGUE='Allen';
+// role: 'candidate' | 'ai_colleague' | 'interviewer'(默认)
+function bubble(role,text,dim,name){
+  const wrap=document.getElementById('msgs');
+  const me=role==='candidate', co=role==='ai_colleague';
+  let cls,av,nm;
+  if(me){cls='me';av='<div class="av me">🧑</div>';nm='';}
+  else if(co){cls='co';av='<div class="av co">🧑‍💻</div>';nm='<div class="nm">AI 同事 '+esc(name||_COLLEAGUE)+'</div>';}
+  else{cls='ai';av='<div class="av ai">🤖</div>';nm='<div class="nm">AI 面试官</div>';}
+  wrap.insertAdjacentHTML('beforeend',
+    `<div class="row ${cls}">${av}<div class="col">${nm}<div class="bub">${fmtBub(text)}</div></div></div>`);
+  wrap.scrollTop=wrap.scrollHeight;
+}
+// 仿社交软件的系统提示(如「AI 同事 Allen 加入了聊天」)
+function sysEvent(kind,text){
+  const w=document.getElementById('msgs');
+  w.insertAdjacentHTML('beforeend',`<div class="sysev ${kind}">${esc(text)}</div>`);
+  w.scrollTop=w.scrollHeight;
+}
+function showTyping(who){
+  const w=document.getElementById('msgs');
+  if(document.getElementById('typing'))return;
+  const co=who==='ai_colleague';
+  const av=co?'<div class="av co">🧑‍💻</div>':'<div class="av ai">🤖</div>';
+  w.insertAdjacentHTML('beforeend',
+    `<div class="row ${co?'co':'ai'} typing" id="typing">${av}<div class="bub"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div></div>`);
+  w.scrollTop=w.scrollHeight;
+}
+function hideTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+// 顶部连接状态:on=已连接(绿点),off=连接中/离线(黄点闪烁)
+function setConn(on,txt){
+  const dot=document.querySelector('#chat-st .dotlive'), x=document.getElementById('chat-stx');
+  if(dot)dot.className='dotlive'+(on?'':' off'); if(x)x.textContent=txt||(on?'在线 · AI 面试官':'连接中…');
+}
+// 未连接成功前禁止输入;连接后开放
+function enableInput(on){
+  const ta=document.getElementById('ans'), b=document.getElementById('sendb');
+  if(ta){ta.disabled=!on; ta.placeholder=on?'结合一段真实经历展开:背景 → 你具体怎么做 → 结果/数据(Enter 发送 / Shift+Enter 换行)':'连接成功后即可作答…';}
+  if(b)b.disabled=!on;
+  if(on&&ta)ta.focus();
+}
+function ansHint(){
+  var ta=document.getElementById('ans'), h=document.getElementById('anshint'); if(!ta||!h) return;
+  var n=(ta.value||'').trim().length;
+  h.style.display=(n>0&&n<30)?'block':'none';
+}
+// 候选人视角:scaffold/clarify 统一显示友好的「追问」;协作演练单独标注;不暴露内部术语
+function moveLabel(m){return m==='collab'?'协作演练 · ':((m==='scaffold'||m==='clarify')?'追问 · ':'');}
+function renderProg(d,moveTxt){
+  const el=document.getElementById('prog'); if(!el)return;
+  const cur=(d.turn||0)+1, tot=d.total||6;
+  // 协作演练是最后一环:不再显示"第 N/M 题"(会一直冻结在末题),单独标注为收尾协作
+  if(d.move==='collab'){
+    el.innerHTML=`<div class="pbar"><i style="width:100%"></i></div><div><span style="color:var(--brand2)">协作演练</span> · 最后一环:与 AI 同事协作</div>`;
+    return;
+  }
+  const pct=Math.min(100,Math.round((Math.min(cur,tot)/Math.max(1,tot))*100));
+  const mv=moveTxt?('<span style="color:var(--brand2)">'+esc(moveTxt)+'</span> · '):'';
+  el.innerHTML=`<div class="pbar"><i style="width:${pct}%"></i></div><div>${mv}第 ${cur} / ${tot} 题</div>`;
+}
+function showConnecting(){
+  const w=document.getElementById('msgs');
+  w.innerHTML=`<div class="connbox" id="connbox"><div class="spinner"></div>
+    <div class="ct">正在连接 AI 面试官…</div>
+    <div class="cs">安排考察维度、生成开场问题,通常几秒完成</div>
+    <div class="pbar"><i></i></div></div>`;
+}
+async function startInterview(){
+  const a=window._APPLY; if(!a||!a.app_id){alert('请先完成投递');return;}
+  document.getElementById('ok').style.display='none';
+  document.getElementById('box').classList.add('wide');
+  document.getElementById('chat').style.display='block';
+  document.getElementById('chat-job').textContent=a.job||'';
+  document.getElementById('inrow').style.display='flex';
+  enableInput(false); setConn(false,'连接中…'); showConnecting();
+  try{
+    const r=await fetch('/api/public/interview/start',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({app_id:a.app_id,name:a.name})});
+    const d=await r.json();
+    const msgs=document.getElementById('msgs'); msgs.innerHTML='';
+    if(!d.ok){
+      setConn(false,'暂不能开始');
+      msgs.insertAdjacentHTML('beforeend',`<div class="intro">${esc(d.error||'暂不能开始面试')}</div>`);
+      // 已完成的面试:提供查看反馈入口
+      if((d.error||'').includes('阶段')){
+        msgs.insertAdjacentHTML('beforeend','<div style="text-align:center;margin:8px 0"><button class="go" style="max-width:280px" onclick="loadFeedback()">查看我的面试反馈</button></div>');
+        document.getElementById('inrow').style.display='none';
+      }
+      return;}
+    setConn(true,'在线 · AI 面试官');
+    window._MOVE=d.move||'';
+    if(d.resumed && d.history){
+      msgs.insertAdjacentHTML('beforeend','<div class="intro">↩️ 已恢复你上次未完成的面试,请从下面继续作答。</div>');
+      d.history.forEach(h=>bubble(h.speaker,h.text,h.dimension));
+    }else{
+      msgs.insertAdjacentHTML('beforeend',
+        `<div class="intro">面试正式开始 · 共约 <b>${d.total||6}</b> 题、10 分钟左右</div>`);
+      bubble('interviewer',d.question,d.dimension);
+      renderColleague(d);   // 若开场即协作演练(少见)
+    }
+    renderProg(d,moveLabel(d.move));
+    enableInput(true);
+  }catch(e){setConn(false,'连接失败');document.getElementById('msgs').innerHTML='<div class="intro">网络错误,请刷新后重试。</div>';}
+}
+// 渲染 AI 同事(Allen)加入与发言:与面试官问题分开呈现
+function renderColleague(d){
+  if(d.colleague_join)sysEvent('join','🟢 AI 同事 '+esc(d.colleague_name||_COLLEAGUE)+' 加入了聊天');
+  if(d.colleague&&d.colleague.text)bubble('ai_colleague',d.colleague.text,null,d.colleague.name);
+}
+async function sendReply(){
+  const a=window._APPLY; const inp=document.getElementById('ans');
+  if(inp.disabled)return; const t=(inp.value||'').trim();
+  if(!t)return;
+  const inCollab=(window._MOVE==='collab');   // 上一轮是同事协作 → 这轮由 Allen 回话
+  bubble('candidate',t); inp.value=''; ansHint(); enableInput(false); showTyping(inCollab?'ai_colleague':'interviewer');
+  try{
+    const r=await fetch('/api/public/interview/reply',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({app_id:a.app_id,name:a.name,text:t})});
+    const d=await r.json(); hideTyping();
+    if(!d.ok){enableInput(true);document.getElementById('prog').innerHTML='<span style="color:#e11d48">'+esc(d.error||'出错了,请重试')+'</span>';return;}
+    window._MOVE=d.move||'';
+    if(d.done){
+      // 协作演练收尾:Allen 交还面试官并退出聊天 —— 逐条加入并配合停顿,营造真实对话节奏
+      const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+      if(d.handback){
+        showTyping('ai_colleague'); await sleep(1100); hideTyping();
+        bubble('ai_colleague',d.handback,null,d.colleague_name);
+        await sleep(900);
+      }
+      if(d.colleague_leave){
+        sysEvent('leave','⚪ AI 同事 '+esc(d.colleague_name||_COLLEAGUE)+' 退出了聊天');
+        await sleep(800);
+      }
+      // 面试官回到对话、说结束套话(先出现"正在输入")
+      showTyping('interviewer'); await sleep(1200); hideTyping();
+      bubble('interviewer',d.closing||d.message||'您已完成本次 AI 面试,感谢参与!');
+      setConn(true,'面试已完成');
+      await sleep(500);
+      document.getElementById('msgs').insertAdjacentHTML('beforeend',
+        `<div style="text-align:center;margin:8px 0 2px"><div class="ic" style="width:52px;height:52px;border-radius:50%;background:#dcfce7;color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-size:28px">✓</div>
+        <div style="margin:10px 0 0"><button class="go" style="max-width:300px;margin:0 auto" onclick="loadFeedback(this)">查看我的面试反馈</button></div></div>`);
+      document.getElementById('inrow').style.display='none';
+      document.getElementById('prog').innerHTML='<div class="pbar"><i style="width:100%"></i></div><div>面试已完成</div>';
+      document.getElementById('msgs').scrollTop=document.getElementById('msgs').scrollHeight;
+      return;
+    }
+    // 面试官问题(协作演练轮 question 为空,只有 Allen 发言)
+    if(d.question)bubble('interviewer',d.question,d.dimension);
+    renderColleague(d);
+    renderProg(d,moveLabel(d.move));
+    enableInput(true);
+  }catch(e){hideTyping();enableInput(true);document.getElementById('prog').innerHTML='<span style="color:#e11d48">网络错误,请重试</span>';}
+}
+async function loadFeedback(btn){
+  const a=window._APPLY; if(!a){alert('请先完成面试');return;}
+  const w=document.getElementById('msgs');
+  if(w.querySelector('.fb')){w.scrollTop=w.scrollHeight;return;}   // 避免重复插入反馈卡片
+  if(btn){btn.disabled=true;btn.textContent='加载中…';}
+  // 报告在后台生成(交互面试完成后异步跑评分+沙盒),可能需要 1~2 分钟。
+  // 期间给候选人一个明确的「生成中」卡片并自动轮询,就绪后自动替换为反馈。
+  const genId='fb-gen';
+  const showGen=(msg)=>{
+    let g=document.getElementById(genId);
+    const html=`<div class="fb" id="${genId}"><h3>⏳ 面试反馈生成中</h3>
+      <div style="display:flex;align-items:center;gap:10px"><div class="spinner" style="width:22px;height:22px"></div>
+      <div style="font-size:13.5px">${esc(msg||'评估报告正在生成,请稍候…')}</div></div>
+      <div class="pbar" style="margin-top:12px"><i style="width:100%"></i></div></div>`;
+    if(g){g.outerHTML=html;}else{w.insertAdjacentHTML('beforeend',html);}
+    w.scrollTop=w.scrollHeight;
+  };
+  const clearGen=()=>{const g=document.getElementById(genId); if(g)g.remove();};
+  let d=null;
+  // 只做「短暂等待」:报告已就绪就展示简要反馈;若评估仍在后台生成(较慢),不再让候选人干等,
+  // 直接告知结果将邮件通知。约 15 秒内出结果则展示,否则走邮件兜底。
+  for(let i=0;i<6;i++){
+    try{
+      const r=await fetch('/api/public/feedback?app_id='+encodeURIComponent(a.app_id)+'&name='+encodeURIComponent(a.name));
+      d=await r.json();
+      if(d&&d.ok)break;
+    }catch(e){d=null;}
+    if(d&&d.status==='not_done')break;      // 尚未面试,无需继续轮询
+    showGen(d&&d.message);
+    if(btn){btn.disabled=true;btn.textContent='生成中…';}
+    await new Promise(rs=>setTimeout(rs, 2500));
+  }
+  if(btn){btn.disabled=false;btn.textContent='查看我的面试反馈';}
+  try{
+    if(!d||!d.ok){
+      clearGen();
+      if(d&&d.status==='generating'){
+        // 评估仍在后台生成:不让候选人继续等待,直接走邮件兜底
+        w.insertAdjacentHTML('beforeend',`<div class="fb"><h3>✅ 面试已完成</h3>
+          <div style="font-size:13.5px;line-height:1.7">感谢你认真完成本次 AI 面试!你的评估结果正在生成,<b>完成后会由 HR 复核并通过邮件通知你</b>,无需在此等待。</div></div>`);
+      }else{
+        w.insertAdjacentHTML('beforeend',`<div class="intro">${esc((d&&(d.message||d.error))||'面试已完成,结果将通过邮件通知你。')}</div>`);
+      }
+      w.scrollTop=w.scrollHeight;return;}
+    clearGen();
+    const f=d.feedback;
+    const strengths=(f.strengths||[]).map(s=>`<span class="chip">✓ ${esc(s)}</span>`).join('');
+    const growth=(f.growth||[]).map(s=>`<span class="chip" style="background:#fff7ed;color:#c2410c">↑ ${esc(s)}</span>`).join('');
+    w.insertAdjacentHTML('beforeend',`<div class="fb"><h3>📋 你的面试反馈</h3>
+      <div>${esc(f.greeting||'')}</div>
+      ${strengths?('<div class="lbl">亮点</div>'+strengths):''}
+      ${growth?('<div class="lbl">可以继续加强</div>'+growth):''}
+      <div class="lbl">后续</div><div style="font-size:13px">${esc(f.next||'')}</div>
+      <div class="fair">⚖️ ${esc(f.fairness||'')}</div>
+      <div style="display:flex;gap:10px;margin-top:14px">
+        <button class="go" style="flex:1;background:#fff;color:var(--brand2);border:1px solid var(--line)" onclick="location.reload()">🔄 返回门户 / 再投一个岗位</button>
+      </div></div>`);
+    w.scrollTop=w.scrollHeight;
+  }catch(e){w.insertAdjacentHTML('beforeend','<div class="intro">反馈加载失败,请稍后再试。</div>');}
+}
+function toggleStatus(){const b=document.getElementById('status-box');b.style.display=b.style.display==='none'?'block':'none';}
+async function checkStatus(){
+  const id=document.getElementById('s-id').value.trim(), name=document.getElementById('s-name').value.trim();
+  const out=document.getElementById('s-result'); out.textContent='查询中…';
+  try{
+    const r=await fetch('/api/public/status?app_id='+encodeURIComponent(id)+'&name='+encodeURIComponent(name));
+    const d=await r.json();
+    if(!d.ok){out.innerHTML='<span style="color:#e11d48">'+esc(d.error||'未找到')+'</span>';return;}
+    window._APPLY={app_id:id,name:d.candidate,job:d.job||''};
+    let btn='', extra='';
+    if(d.has_feedback){   // 评估已完成:直达脱敏反馈,不再引导进面试
+      btn='<button class="go" style="margin-top:10px" onclick="openFeedback()">📋 查看我的面试反馈</button>';
+    }else if(d.stage==='rejected'){
+      if(d.reason)extra='<div style="margin-top:10px;font-size:13.5px;line-height:1.6;color:#475569;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px">'+esc(d.reason)+'</div>';
+    }else{
+      btn='<button class="go" style="margin-top:10px" onclick="startInterview()">🎤 开始 / 继续 AI 面试</button>';
+    }
+    out.innerHTML='<b>'+esc(d.candidate)+'</b> 当前进度:<b style="color:#4f46e5">'+esc(d.status)+'</b>'+extra+btn;
+  }catch(e){out.textContent='查询失败,请重试。';}
+}
+function openFeedback(){
+  // 切到对话视图(隐藏投递表单/成功页),仅展示反馈卡片(隐藏作答输入行)
+  document.getElementById('form').style.display='none';
+  const ok=document.getElementById('ok'); if(ok)ok.style.display='none';
+  document.getElementById('box').classList.add('wide');
+  document.getElementById('chat').style.display='block';
+  document.getElementById('chat-job').textContent=window._APPLY.job||'';
+  const ir=document.getElementById('inrow'); if(ir)ir.style.display='none';
+  setConn(true,'面试已完成');
+  document.getElementById('prog').innerHTML='<div class="pbar"><i style="width:100%"></i></div><div>面试已完成</div>';
+  document.getElementById('msgs').innerHTML='';
+  loadFeedback();
+}
+loadJobs();
+validateApply();
+</script>
+</body>
+</html>

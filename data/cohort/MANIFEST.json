@@ -1,0 +1,24 @@
+{
+ "seed": 20260624,
+ "generator": "scripts/gen_dataset.py",
+ "n_candidates": 41,
+ "n_unique": 40,
+ "n_history": 80,
+ "resume_formats": {
+  "MD": 31,
+  "DOCX": 6,
+  "TXT": 3
+ },
+ "archetypes": {
+  "data_engineer": 9,
+  "balanced": 11,
+  "business_comm": 8,
+  "high_potential": 7,
+  "fabricator": 5
+ },
+ "checksums": {
+  "candidates.json": "edb6e17c08c57bd3",
+  "cohort_history.csv": "452558938ed99046"
+ },
+ "note": "确定性生成(固定 seed),同 seed 可复现;onboarding_rating 为合成(latent+噪声),非真人评分。"
+}
