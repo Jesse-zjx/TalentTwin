@@ -66,8 +66,10 @@ def _run(base: str) -> int:
         try:
             jobs = ctx.request.get(base + "/api/public/jobs").json()
             rid = next((j["req_id"] for j in jobs if j["req_id"] == "req01"), jobs[0]["req_id"])
-            nm = "E2E候选人"
-            resume = "资深数据工程师，5年经验，精通 Python、SQL、Spark、Airflow，主导过 PB 级数据平台建设，负责 ETL 与数据质量，带队协作，注重可验证。"
+            nm = "E2E候选人" + str(int(time.time()))   # 每次唯一,避免与历史投递去重冲突
+            resume = ("资深数据工程师，5 年经验。精通 Python 与 SQL，熟练 pandas；有 5 年数据清洗、ETL 管道"
+                      "与数据分析经验；擅长数据质量校验与异常处理。熟悉 Airflow、Spark，主导过 PB 级数据平台建设，"
+                      "负责数据质量治理与口径对齐，带队协作，注重可验证与可复现。")
             ap = ctx.request.post(base + "/api/public/apply", data=json.dumps(
                 {"req_id": rid, "name": nm, "resume_text": resume}),
                 headers={"Content-Type": "application/json"}).json()
@@ -128,13 +130,23 @@ def main() -> int:
 
     base = os.getenv("E2E_BASE")
     proc = None
+    tmp_state = ""
     try:
         if not base:
             port = _free_port()
             base = f"http://127.0.0.1:{port}"
+            # 冒烟用一份**一次性状态文件**(从 golden 案例自举),避免污染仓库里的 data/demo_state.json;
+            # 并强制 mock(确定性、零网络)+ 宽松初筛门控:本测试只验证前端渲染与交互面试后端链路,
+            # 不应受 .env(live/密钥)、初筛阈值波动或历史投递去重影响。
+            import tempfile
+            tmp_state = os.path.join(tempfile.gettempdir(), f"e2e_state_{port}.json")
+            if os.path.exists(tmp_state):
+                os.remove(tmp_state)   # 不存在则服务启动时从 data/demo_cases.json 自举
+            _env = {**os.environ, "AI_INTERVIEWER_MODE": "mock",
+                    "MATCH_GATE_THRESHOLD": "0.05", "DEMO_STATE_PATH": tmp_state}
             proc = subprocess.Popen(
                 [sys.executable, "-m", "uvicorn", "src.web.server:app", "--host", "127.0.0.1", "--port", str(port)],
-                cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                cwd=ROOT, env=_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         if not _wait_health(base):
             print("[e2e] 服务未就绪")
             return 1
@@ -153,6 +165,11 @@ def main() -> int:
                 proc.wait(timeout=5)
             except Exception:  # noqa: BLE001
                 proc.kill()
+        if tmp_state and os.path.exists(tmp_state):
+            try:
+                os.remove(tmp_state)
+            except OSError:
+                pass
 
 
 if __name__ == "__main__":
