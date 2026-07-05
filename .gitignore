@@ -40,11 +40,12 @@ data/cc_workspaces/
 results/
 
 # ---- 第三方数据集(体量大 / 许可独立;不入库,按路径引用)----
-repos/
+/repos/
 
 # ---- 提交材料 / 本地工具(体量大、与项目运行无关,不入库)----
-submission/
-tools/
+# 注意:用前导 / 锚定到仓库根,避免误伤 src/tools 等同名子目录
+/submission/
+/tools/
 
 # ---- 编辑器/系统 ----
 .DS_Store
