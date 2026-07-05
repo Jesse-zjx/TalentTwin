@@ -8,7 +8,6 @@
 
 ## 2. 安装
 ```bash
-cd ai-interviewer
 pip install -r requirements.txt
 cp .env.example .env        # mock 可不改;接真实模型则填 LLM_*
 ```

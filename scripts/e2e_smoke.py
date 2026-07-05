@@ -97,8 +97,14 @@ def _run(base: str) -> int:
                         problems.append(f"候选人门户:断点续答失效 {rs}")
                 else:
                     from urllib.parse import quote
-                    fb = ctx.request.get(
-                        base + f"/api/public/feedback?app_id={aid}&name={quote(nm)}").json()
+                    # 面试收尾后评估在后台线程异步生成报告,反馈可能先返回 generating;轮询到就绪(mock 下数秒完成)
+                    fb = {}
+                    for _ in range(30):
+                        fb = ctx.request.get(
+                            base + f"/api/public/feedback?app_id={aid}&name={quote(nm)}").json()
+                        if fb.get("ok") or fb.get("status") != "generating":
+                            break
+                        time.sleep(1)
                     if not fb.get("ok") or "fairness" not in (fb.get("feedback") or {}):
                         problems.append(f"候选人门户:自助反馈失效 {fb}")
         except Exception as exc:  # noqa: BLE001
